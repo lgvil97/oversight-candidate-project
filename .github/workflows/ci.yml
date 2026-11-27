@@ -22,6 +22,9 @@ jobs:
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read  # the action lists a pull request's commits to scan them
     steps:
       - uses: actions/checkout@v7
         with:

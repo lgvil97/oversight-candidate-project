@@ -1,16 +1,21 @@
 """Shared fixtures. Tests need no network and no API key."""
 
+import json
 from pathlib import Path
 
 import pytest
+from factories import gold_cases as build_gold_cases
 
 from evaluation.gold import Gold, load_gold
 from validator.engine.catalogue import Policy, load_policy
+from validator.engine.engine import EngineResult, evaluate_batch
+from validator.engine.facts import Case
 from validator.loader import load_receipts
 from validator.models import Receipt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RECEIPTS_PATH = REPO_ROOT / "data" / "receipts.jsonl"
+RECIPIENTS_PATH = Path(__file__).resolve().parent / "fixtures" / "recipients.json"
 
 
 @pytest.fixture(scope="session")
@@ -26,3 +31,22 @@ def gold() -> dict[str, Gold]:
 @pytest.fixture(scope="session")
 def policy() -> Policy:
     return load_policy()
+
+
+@pytest.fixture(scope="session")
+def gold_cases(receipts, gold) -> list[Case]:
+    """All 32 receipts as a perfect classifier would hand them to the engine."""
+    recipients = json.loads(RECIPIENTS_PATH.read_text(encoding="utf-8")) if RECIPIENTS_PATH.exists() else {}
+    return build_gold_cases(receipts, gold, recipients)
+
+
+@pytest.fixture(scope="session")
+def gold_results(gold_cases, policy) -> dict[str, EngineResult]:
+    return evaluate_batch(gold_cases, policy)
+
+
+@pytest.fixture(scope="session")
+def gold_case(gold_cases, gold_results):
+    """Look up one receipt's (Case, EngineResult) by receipt ID."""
+    by_id = {case.receipt.receipt_id: case for case in gold_cases}
+    return lambda receipt_id: (by_id[receipt_id], gold_results[receipt_id])

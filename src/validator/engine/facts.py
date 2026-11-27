@@ -37,6 +37,15 @@ class Case:
 
 
 @dataclass(frozen=True)
+class Baggage:
+    """The baggage-delay allowance (PERS-01, PERS-02): one allowance per delay, shared between
+    essential toiletries and clothing, across every receipt that records the same reference."""
+
+    eligible: tuple[EngineItem, ...]  # the lines on this receipt the allowance can cover
+    total_usd: Decimal  # eligible spend across all receipts sharing the reference
+
+
+@dataclass(frozen=True)
 class Facts:
     items: tuple[EngineItem, ...]  # items a rule may use, in line order
     uncertain: tuple[EngineItem, ...]  # items below the confidence threshold (EXC-03); used by no other rule
@@ -44,6 +53,8 @@ class Facts:
     entity: str  # APAC, EMEA or GLOBAL, from the employee's country
     mcc_tier: str  # high, medium or low
     tables: Tables
+    baggage: "Baggage | None"  # set when a baggage-delay reference is recorded
+    otc_trip_total_usd: Decimal | None  # OTC medication across the trip's receipts; None with no trip
 
 
 def related_cases(case: Case, all_cases: Sequence[Case]) -> tuple[Case, ...]:
@@ -102,25 +113,75 @@ def engine_items(case: Case) -> tuple[EngineItem, ...]:
     return tuple(sorted(items, key=lambda i: line_order(i.line_id)))
 
 
+def usable_items(case: Case, policy: Policy) -> tuple[tuple[EngineItem, ...], tuple[EngineItem, ...]]:
+    """Split a case's items into those a rule may use and the uncertain ones (EXC-03).
+
+    An item below the confidence threshold leaves every other rule's calculation. A
+    non-itemized charge is `other` by definition and is never uncertain.
+    """
+    threshold = policy.params.exc03_min_confidence
+    usable, uncertain = [], []
+    for item in engine_items(case):
+        if case.receipt.itemized and item.confidence < threshold:
+            uncertain.append(item)
+        else:
+            usable.append(item)
+    return tuple(usable), tuple(uncertain)
+
+
 def derive_facts(
     case: Case, related: Sequence[Case], policy: Policy, eur_usd_rate: Decimal | None = None
 ) -> Facts:
-    receipt, params, tables = case.receipt, policy.params, policy.tables
-    all_items = engine_items(case)
-
-    # EXC-03: an item below the threshold leaves every other rule's calculation.
-    # A non-itemized charge is `other` by definition and is never uncertain.
-    def is_uncertain(item: EngineItem) -> bool:
-        return receipt.itemized and item.confidence < params.exc03_min_confidence
+    receipt, tables = case.receipt, policy.tables
+    items, uncertain = usable_items(case, policy)
+    related_items = {other.receipt.receipt_id: usable_items(other, policy)[0] for other in related}
+    approval_kind = _approval_kind(receipt.pre_approval_ref, tables)
 
     return Facts(
-        items=tuple(i for i in all_items if not is_uncertain(i)),
-        uncertain=tuple(i for i in all_items if is_uncertain(i)),
-        approval_kind=_approval_kind(receipt.pre_approval_ref, tables),
+        items=items,
+        uncertain=uncertain,
+        approval_kind=approval_kind,
         entity=_entity(receipt.employee_country, tables),
         mcc_tier=tables.mcc_risk.get(receipt.mcc, "low"),
         tables=tables,
+        baggage=_baggage(receipt, items, approval_kind, related, related_items),
+        otc_trip_total_usd=_otc_trip_total(receipt, items, related, related_items),
     )
+
+
+def _total(items: Sequence[EngineItem]) -> Decimal:
+    return sum((item.amount_usd for item in items), Decimal("0"))
+
+
+def baggage_eligible(item: EngineItem) -> bool:
+    """What the baggage-delay allowance can cover: clothing, and personal-care lines only when
+    the classifier marked them as essential toiletries."""
+    return item.category == "clothing" or (
+        item.category == "personal_care" and item.kind == "essential_toiletry"
+    )
+
+
+def _baggage(receipt, items, approval_kind, related, related_items) -> Baggage | None:
+    if approval_kind != "baggage_delay":
+        return None
+    eligible = tuple(item for item in items if baggage_eligible(item))
+    total = _total(eligible)
+    for other in related:
+        if other.receipt.pre_approval_ref == receipt.pre_approval_ref:
+            total += _total([i for i in related_items[other.receipt.receipt_id] if baggage_eligible(i)])
+    return Baggage(eligible=eligible, total_usd=total)
+
+
+def _otc_trip_total(receipt, items, related, related_items) -> Decimal | None:
+    if receipt.trip_id is None:
+        return None
+    total = _total([item for item in items if item.category == "health_otc"])
+    for other in related:
+        if other.receipt.trip_id == receipt.trip_id:
+            total += _total(
+                [i for i in related_items[other.receipt.receipt_id] if i.category == "health_otc"]
+            )
+    return total
 
 
 def _approval_kind(reference: str | None, tables: Tables) -> str | None:

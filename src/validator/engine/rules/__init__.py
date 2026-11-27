@@ -3,4 +3,11 @@
 Importing this package registers every rule function with the registry.
 """
 
-from validator.engine.rules import merchant, uncertainty  # noqa: F401
+from validator.engine.rules import (  # noqa: F401
+    documentation,
+    entertainment,
+    merchant,
+    personal,
+    technology,
+    uncertainty,
+)

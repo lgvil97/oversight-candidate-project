@@ -53,11 +53,11 @@ I used Claude Code as the main assistant for design, code, tests and this write-
 - **A critical exception that could lose a line.** As first designed, the meal exclusion would have dropped the lunch line on RCP-022 before the government-official check. A review that traced all 32 receipts found it.
 - **A secret-scan allowance that hid real leaks.** Its first fixes for false positives on the model cache allowed findings by file path. A test with a key planted in a cache file showed a real leak would have passed.
 
-Every engine decision on all 32 receipts is checked by a test against the answers.
+Every exception, review signal and disposition the engine gives on all 32 receipts is checked by a test against the answers.
 
 ## Spend
 
-**$0.14 of the $5.00 budget**, all on `anthropic/claude-haiku-5.5` through OpenRouter: $0.013 for the run on all 32 receipts and $0.129 for ten experiment runs. The spend ledger and the key's usage reported by OpenRouter agree to the cent. The model costs $0.10 and $0.50 per million tokens and supports schema-checked JSON; it matched every answer, so nothing justified a dearer one. The budget is enforced in code before every call.
+**$0.14 of the $5.00 budget**, all on `anthropic/claude-haiku-5.5` through OpenRouter: $0.013 for the run on all 32 receipts and $0.129 for the experiment (nine paid runs; the tenth reused the first run's cached answers). The spend ledger and the key's usage reported by OpenRouter agree to the cent. The model costs $0.10 and $0.50 per million tokens and supports schema-checked JSON; it matched every answer, so nothing justified a dearer one. The budget is enforced in code before every call.
 
 **Services that received data.** My coding assistant (Claude Code, Anthropic) read the brief, the policy documents, the taxonomy and the receipts, including the answers. OpenRouter received the merchant name and category, the currency and each line's text, quantity and unit price, and routed the calls to Anthropic, Azure and Google endpoints with data collection denied. It never received an employee field, a declared expense type or an answer. Every request body is in `cache/llm/`. The repository is private on GitHub.
 

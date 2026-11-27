@@ -1,6 +1,6 @@
 # Evaluation
 
-All figures are from `outputs/metrics.json` and `outputs/experiments.json`, which `uv run python -m evaluation` and `python -m experiments.run --offline` rebuild from committed files at no cost. Unless stated, they cover the 28 in-scope receipts (65 line items), with model `anthropic/claude-haiku-5.5` and prompt `v1`.
+All figures are from `outputs/metrics.json` and `outputs/experiments.json`, which `uv run python -m evaluation` and `uv run --extra experiments python -m experiments.run --offline --no-mlflow` rebuild from committed files at no cost. Unless stated, they cover the 28 in-scope receipts (65 line items), with model `anthropic/claude-haiku-5.5` and prompt `v1`.
 
 ## How far these numbers can be trusted
 
@@ -17,7 +17,7 @@ Three things limit every figure below, so they come first.
 | Macro F1 across categories | 1.000 (65 of 65 items) |
 | F1 on the restricted decision | 1.000 |
 
-**What macro F1 says about the engine's inputs.** The engine branches on the exact category, not only on whether an item is restricted: TECH-02 needs `computer_accessory`, LAUNDRY-01 needs `laundry_service`, the meal rules need `food_beverage` and `alcohol`, and a `service_fee` must never be cited. Macro F1 gives every category equal weight, so a rare category the engine depends on counts as much as a common one. At 1.000 the engine received the category it needed for every item. Macro F1 hides how many items stand behind each category: 13 of the 19 categories present have one or two items, so a single error would move the score by five points or more.
+**What macro F1 says about the engine's inputs.** The engine branches on the exact category, not only on whether an item is restricted: TECH-02 needs `computer_accessory`, LAUNDRY-01 needs `laundry_service`, the meal rules need `food_beverage` and `alcohol`, and a `service_fee` must never be cited. Macro F1 gives every category equal weight, so a rare category the engine depends on counts as much as a common one. At 1.000 the engine received the category it needed for every item. Macro F1 hides how many items stand behind each category: 7 of the 19 categories present have a single item, and one error on any of those would move the score by more than five points.
 
 **What restricted F1 says.** In this system the restricted flag is looked up from the taxonomy table by category and never taken from the model, so restricted F1 cannot be better than the categories allow. It answers a narrower question: was any restricted item missed or invented? It is not enough on its own. The keyword baseline scores 0.581 on it and still gives the engine too little to work with (macro F1 0.286), because it knows only the ten restricted categories.
 
@@ -54,7 +54,7 @@ The baseline matches restricted words, taken from the taxonomy and the policy te
 | Model categories, policy engine | 1.000 | 1.000 | 28 of 28 | 0 of 9 | 0 of 16 |
 | Correct categories, policy engine | 1.000 | 1.000 | 28 of 28 | 0 of 9 | 0 of 16 |
 
-- **Row 1 to row 2: the engine alone is worth 3 receipts** even on poor categories, because merchant, documentation and timing rules need no category.
+- **Row 1 to row 2: the engine alone is worth 3 receipts** even on poor categories, because merchant and documentation rules need no category.
 - **Row 2 to row 3: classification is worth 10 receipts.** The keyword matcher is the weak stage, not the rules.
 - **Row 4 isolates the engine.** With correct inputs it reproduces every answer. This proves less than it sounds: no in-scope receipt exercises a sum across receipts, and 11 of the 31 exception rules never appear in the answers. Those are covered only by synthetic tests.
 
@@ -83,4 +83,4 @@ The same classifier interface with the prompt produced in two ways, five runs ea
 | A: hand-written prompt, direct call | 1.000 (1.000 to 1.000) | 28 of 28 in every run | $0.0126 |
 | B: DSPy `Predict`, zero-shot | 0.994 (0.972 to 1.000) | 28 of 28 in every run | $0.0157 |
 
-The noise floor is the largest run-to-run range of a metric: 0.028 for macro F1 and 1 item for categories correct. The gap between the variants (0.006) is inside it, so the result is **no difference**, and variant A ships. B costs about 25% more per run because the prompt DSPy generates is longer, and it needed about three times the variant-specific code (187 lines against 64). A third variant, tuned by a DSPy optimizer on a synthetic development set, was planned and not built.
+The noise floor is the largest run-to-run range of a metric: 0.028 for macro F1 and 1 item for categories correct. The gap between the variants (0.006) is inside it, so the result is **no difference**, and variant A ships. The floor here is set by B's own one imperfect run, so on these numbers no other verdict was possible; what the repetitions do show is that A gave the same answer five times and B did not. B costs about 25% more per run because the prompt DSPy generates is longer, and it needed about three times the variant-specific code (187 lines against 64). A third variant, tuned by a DSPy optimizer on a synthetic development set, was planned and not built.

@@ -15,7 +15,7 @@ How the validator would run on AWS. The parts marked **run locally** were deploy
 | API Gateway, intake Lambda, SQS with a dead-letter queue | Accept a batch, return at once, smooth bursts, retry | no |
 | CloudWatch logs, metrics, alarms | Queue age, error rate, dead letters, spend | no |
 
-A receipt can change the decision on an earlier one (a day's meals, a trip's medication, a split). The validator therefore looks up related receipts through the three indexes and evaluates them together, updating their stored results. Classified items are stored with each result, so re-evaluation needs no new model call.
+A receipt can change the decision on an earlier one (a day's meals, a trip's medication, a split). On AWS the validator would therefore look up related receipts through the three indexes, evaluate them together and update their stored results; storing each receipt and its classified items with the result means that needs no new model call. This part is design: the local handler writes the three lookup keys and evaluates together only the receipts that arrive in one request.
 
 The validator is a container image because its data types use pydantic, whose compiled core the emulator's Lambda runtime could not load; that is also why the handler ran in-process locally.
 
@@ -27,7 +27,7 @@ The documents and `policy.yaml` are versioned objects in S3. An update is a pull
 
 **IAM authorization on the HTTP API.** The caller is another internal service, not a person, so it signs requests with its IAM role. There are no tokens to issue or rotate, each caller gets least-privilege access to specific routes, and the access log records the role behind every call. The validator's own role may read the policy prefix, read one secret, use the results table and consume the queue, and nothing else.
 
-**Secrets Manager** holds the model key, read at run time and cached for a few minutes, so rotation needs no deploy. It is never in code, an environment variable or a log.
+**Secrets Manager** holds the model key. The validator reads it at run time and hands it straight to the model client, so rotation needs no deploy and the key is never in code, an environment variable or a log. The local handler reads it on every request; in production it would be cached for a few minutes, which is what the cost line assumes.
 
 ## 4. Monthly cost at 50,000 receipts a day
 

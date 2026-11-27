@@ -140,7 +140,7 @@ Python holds only the logic. A rule function is bound to its catalogue entry by 
 def tech_02(receipt, facts, p) -> Decision:
     """Peripherals above $200 per item need a pre-approval."""
     over = [i for i in facts.items
-            if i.category == "computer_accessory" and i.unit_price_usd > p.tech02_item_cap]
+            if i.category == "computer_accessory" and i.unit_price_usd > p.tech02_item_cap_usd]
     if not over:
         return satisfied("no accessory above the per-item cap")
     if facts.approval_kind == "pre_approval":
@@ -154,7 +154,7 @@ def tech_02(receipt, facts, p) -> Decision:
 - every `exception` and `signal` rule has exactly one implementation (a function or a template row); mechanics have none;
 - every evidence quote is found in the text of its own rule (after stripping Markdown emphasis and collapsing whitespace);
 - for exception rules, the catalogue severity appears in bold in the rule's own paragraph;
-- every threshold's source quote is found in the text of the rule it comes from.
+- every threshold's source quote is found in the text of the rule it comes from, and where that sentence states a number, the configured value is that number.
 
 This is how a policy update is caught. If a document changes underneath the code, loading fails with the rule ID that no longer matches. Numbers change through the config, logic changes through reviewed code and tests.
 
@@ -249,6 +249,7 @@ Where the policy text leaves room, the engine takes these readings. Each is stat
 13. **Domestic or international unknown.** The policy names no home currencies; the config lists them for the countries it names. For an employee from any other country, or a receipt with no currency, MEAL-01 is still decided when both caps give the same answer (at or below $75, or above $100) and is `UNDETERMINED` only in between.
 14. **A rule that cannot be decided sends the receipt to review.** EXC-01 lists exceptions and review signals only. The engine reports an undecided rule as a review signal under the rule's own ID, because passing a receipt it could not check would be a silent failure. The cases are: REG-03 and REG-04 with no euro rate; MEAL-01 as in item 13; DOC-01 and MEAL-02 when no USD total is recorded or can be worked out from the rate; LAUNDRY-01 on a trip with no length; DOC-03 for a declared type that is not in the coverage table.
 15. **Entity and line order.** The entity is derived from the employee's country through the config table, as the regional addendum defines it. Cited line items are listed in line-number order, so the output does not depend on input order.
+16. **An itemized receipt that lists no items** is judged under DOC-01 as not itemized: above $75 it is an exception, because its contents cannot be audited.
 
 ### 5.7 Disposition (EXC-01)
 
@@ -293,7 +294,7 @@ One model call per receipt, with a JSON-schema structured response validated on 
 **Guards in code, after the model answers:**
 
 - `restricted` is looked up from the taxonomy table, never taken from the model. The restricted-flag score is therefore a function of category accuracy, and the evaluation says so.
-- A recipient is kept only if its quote is a substring of the line's raw or English text. This protects a critical exception (GIFT-04) from an invented recipient.
+- A recipient is kept only if its quote is a substring of the line's raw or English text and the quote contains the recipient's name. This protects a critical exception (GIFT-04) from a person the line does not mention. Whether a named person is a client, an employee or an official remains the model's reading.
 - A response that fails validation is retried once. If it fails again, the affected lines become `other` with confidence 0, which routes them to EXC-03 rather than to a guess.
 - A non-itemized receipt is not sent to the model. Its single line is `other`.
 

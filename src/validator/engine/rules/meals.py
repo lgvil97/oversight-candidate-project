@@ -21,8 +21,18 @@ def meal_cap(rule_id: str, receipt, facts) -> Decision:
         return not_applicable("TIME-03 reports the split around the meal cap")
     if day.cap_usd is None:
         if rule_id == "REG-03":
-            return undetermined("the cap is in euro and the receipt carries no euro rate for its date")
-        return undetermined("the receipt's currency is unknown, so the cap cannot be chosen")
+            return undetermined("the cap is in euro and no euro rate is on record for the receipt's date")
+        # Domestic or international is unknown. Both caps often give the same answer.
+        lower, higher = day.cap_bounds
+        spent = f"{usd(day.per_person_usd)} per person that day"
+        if day.per_person_usd <= lower:
+            return satisfied(f"{spent} is within both the domestic and the international cap")
+        if day.per_person_usd > higher:
+            return violated((), f"{spent} is above both the domestic and the international cap")
+        return undetermined(
+            "the employee's home currency or the receipt's currency is unknown, so it cannot be told "
+            f"whether the {usd(lower)} or the {usd(higher)} cap applies"
+        )
     across = (
         f"across {len(day.receipt_ids)} meal receipts that day" if len(day.receipt_ids) > 1 else "that day"
     )
@@ -43,10 +53,10 @@ def meal_02(receipt, facts, p) -> Decision:
     """A meal receipt whose total is above the threshold must record the number of attendees."""
     if not facts.is_meal_receipt:
         return not_applicable("not a meal receipt")
-    if receipt.total_amount_usd is None:
-        return undetermined("the receipt shows no total in USD to compare")
-    if receipt.total_amount_usd <= p.meal02_total_usd:
-        return satisfied(f"receipt total {usd(receipt.total_amount_usd)} is within the threshold")
+    if facts.total_usd is None:
+        return undetermined("the receipt shows no total that can be compared in USD")
+    if facts.total_usd <= p.meal02_total_usd:
+        return satisfied(f"receipt total {usd(facts.total_usd)} is within the threshold")
     if facts.attendees is None:
-        return violated((), f"receipt total {usd(receipt.total_amount_usd)} with no attendee count recorded")
+        return violated((), f"receipt total {usd(facts.total_usd)} with no attendee count recorded")
     return satisfied(f"{facts.attendees} attendees recorded")

@@ -9,15 +9,13 @@ def doc_01(receipt, facts, p) -> Decision:
     """A receipt above the itemization threshold must be itemized."""
     if receipt.itemized:
         return satisfied("the receipt is itemized")
-    if receipt.total_amount_usd is None:
-        return undetermined("the receipt is not itemized and shows no total in USD to compare")
-    if receipt.total_amount_usd > p.doc01_itemization_usd:
-        return violated(
-            (), f"not itemized, and its total {usd(receipt.total_amount_usd)} is above the threshold"
-        )
+    if facts.total_usd is None:
+        return undetermined("the receipt is not itemized and shows no total that can be compared in USD")
+    if facts.total_usd > p.doc01_itemization_usd:
+        return violated((), f"not itemized, and its total {usd(facts.total_usd)} is above the threshold")
     if facts.split is not None and "DOC-01" in facts.split.replaces:
         return not_applicable("TIME-03 reports the split around the itemization threshold")
-    return satisfied(f"not itemized, but its total {usd(receipt.total_amount_usd)} is within the threshold")
+    return satisfied(f"not itemized, but its total {usd(facts.total_usd)} is within the threshold")
 
 
 @rule("DOC-02")

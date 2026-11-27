@@ -117,3 +117,17 @@ def test_doc03_unknown_declared_type_cannot_be_decided(policy):
     result = evaluate(case, (), policy)
     assert decision(result, "DOC-03").outcome == Outcome.UNDETERMINED
     assert result.disposition == "review"
+
+
+def test_doc01_works_out_the_usd_total_from_the_rate_when_it_is_not_recorded(policy):
+    # EUR 100 at 1.10 is $110, above the threshold, with no USD total on the record.
+    case = make_case(
+        [{"cat": "other", "usd": "110.00"}],
+        itemized=False,
+        currency="EUR",
+        fx_rate_to_usd="1.10",
+        total_amount="100",
+        total_amount_usd=None,
+        **OFFICE,
+    )
+    assert decision(evaluate(case, (), policy), "DOC-01").outcome == Outcome.VIOLATED

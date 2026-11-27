@@ -154,3 +154,47 @@ def test_gold_meal_figures(gold_cases, policy):
     by_id = {case.receipt.receipt_id: case for case in gold_cases}
     for receipt_id, per_person in expected.items():
         assert derive_facts(by_id[receipt_id], (), policy).per_person_usd == Decimal(per_person), receipt_id
+
+
+# When it is unknown whether a day is domestic or international (the employee's home currency
+# is not in the table, or the receipt records no currency), the cap is still decided whenever
+# both caps give the same answer.
+@pytest.mark.parametrize(
+    "per_person, outcome",
+    [("75.00", "SATISFIED"), ("75.01", "UNDETERMINED"), ("100.00", "UNDETERMINED"), ("100.01", "VIOLATED")],
+)
+def test_meal01_with_unknown_home_currency_is_decided_when_both_caps_agree(policy, per_person, outcome):
+    case = meal(per_person, employee_country="CA", submitted_expense_type="Meals - Team", attendee_count=1)
+    result = evaluate(case, (), policy)
+    assert decision(result, "MEAL-01").outcome == outcome
+    if outcome == "SATISFIED":
+        assert result.disposition == "pass"
+    if outcome == "UNDETERMINED":
+        assert "home currency" in decision(result, "MEAL-01").because
+
+
+def test_meal01_with_no_currency_on_the_receipt_is_decided_when_both_caps_agree(policy):
+    result = evaluate(meal("30.00", currency=None), (), policy)
+    assert decision(result, "MEAL-01").outcome == Outcome.SATISFIED
+    assert "DOC-04" in violations(result)
+
+
+def test_an_international_receipt_settles_the_cap_for_a_day_with_an_unknown_one(policy):
+    known = meal("45.00", receipt_id="A", currency="EUR", fx_rate_to_usd="1.08")
+    unknown = meal("45.00", receipt_id="B", currency=None, transaction_datetime="2026-04-14T19:00:00")
+    results = evaluate_batch([known, unknown], policy)
+    assert decision(results["B"], "MEAL-01").outcome == Outcome.SATISFIED  # $90 against the $100 cap
+
+
+def test_usd_total_is_worked_out_from_the_rate_when_it_is_not_recorded(policy):
+    # EUR 140 at 1.10 is $154: above the attendee threshold, with no USD total on the record.
+    case = make_case(
+        [{"cat": "food_beverage", "usd": "154.00"}],
+        submitted_expense_type="Meals - Team",
+        currency="EUR",
+        fx_rate_to_usd="1.10",
+        total_amount=Decimal("140"),
+        total_amount_usd=None,
+    )
+    assert derive_facts(case, (), policy).total_usd == Decimal("154.00")
+    assert "MEAL-02" in violations(evaluate(case, (), policy))

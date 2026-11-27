@@ -148,9 +148,9 @@ def tech_02(receipt, facts, p) -> Decision:
 
 - every rule ID found in the policy documents is in the catalogue, and the reverse;
 - every `exception` and `signal` rule has exactly one implementation (a function or a template row); mechanics have none;
-- every evidence quote is found in its policy document (after stripping Markdown emphasis and collapsing whitespace);
+- every evidence quote is found in the text of its own rule (after stripping Markdown emphasis and collapsing whitespace);
 - for exception rules, the catalogue severity appears in bold in the rule's own paragraph;
-- every threshold's source quote is found in its document.
+- every threshold's source quote is found in the text of the rule it comes from.
 
 This is how a policy update is caught. If a document changes underneath the code, loading fails with the rule ID that no longer matches. Numbers change through the config, logic changes through reviewed code and tests.
 
@@ -178,8 +178,8 @@ class Decision:
     line_ids: tuple[str, ...]     # empty for receipt-scope rules
     because: str                  # one plain sentence, shown in the viewer
 
-def derive_facts(receipt, items, related, params) -> Facts
-def evaluate(receipt, facts, rules, params) -> list[Decision]
+def derive_facts(case, related, policy) -> Facts          # case = receipt + classified items
+def evaluate(case, related, policy, rule_ids) -> EngineResult   # one Decision per rule, plus the disposition
 def disposition(decisions) -> Literal["flag", "review", "pass"]
 ```
 
@@ -230,12 +230,19 @@ Where the policy text leaves room, the engine takes these readings. Each is stat
 
 1. **Gift.** The policy's own test is used as written: a line is a gift when the receipt is declared as Client Gifts or when the line names who it is for. Category alone does not make a line a gift under GIFT-01. A named recipient whose type is unclear is treated as a client or prospect.
 2. **Unnamed gifts.** Each unnamed gift line of $10 or more breaks GIFT-01 on its own. Only the line text can name a recipient, because the data has no other place for it.
-3. **REG-03 and REG-04 on a non-euro receipt.** Both need the euro rate on the transaction date, and a receipt carries only its own currency's rate. The engine accepts an optional euro rate; without one the decision is `UNDETERMINED`, which sends the receipt to review (section 5.3). REG-04 applies to EMEA-entity employees, since it sits under the EMEA heading.
+3. **REG-03 and REG-04 on a non-euro receipt.** Both need the euro rate on the transaction date, and a receipt carries only its own currency's rate. The engine takes the rate from a related euro receipt of the same date when there is exactly one such rate, or from an optional rate supplied by the caller; without either the decision is `UNDETERMINED`, which sends the receipt to review (section 5.3). REG-04 applies to EMEA-entity employees, since it sits under the EMEA heading.
 4. **REG-04 with no VAT field.** The data records no VAT number, so the rule's own text applies: treat it as missing. An EMEA receipt above EUR 50 therefore breaks REG-04.
 5. **Approval references.** Only the `PA-` prefix exists in the data. The other prefixes in the config are placeholders, marked as assumptions.
 6. **Split group beside other meals.** In a TIME-03 meal split, the receipts in the split group report TIME-03. Another meal receipt on the same over-cap day at a different merchant still reports the meal cap rule.
 7. **HEALTH-01 with both severities on one receipt.** One decision, at the higher severity. It cites the prescription lines, and the OTC lines only when they are themselves in breach (over the trip total, or no trip).
 8. **Items the taxonomy has no category for.** Mobile handsets, prescription medication and venue spend are category `other`. The classifier may add an item-kind hint; TECH-03, the medium branch of HEALTH-01 and ENT-01 act on it only when the category is `other`. The baggage carve-out covers personal-care lines only when the hint says essential toiletry.
+9. **Which receipts a split covers.** A TIME-03 group is every receipt by the same employee at the same merchant on the same date, and every receipt in it must be within the threshold for it to be a split. The meal-cap test runs over the group's meal receipts and the gift-cap test over the receipts that name the same recipient; TIME-03 is raised on the receipts that take part, not on an unrelated receipt at the same merchant. One group can split more than one threshold at once (two non-itemized $50 meals split both the itemization threshold and the meal cap), and every rule split around stands down.
+10. **A gift card for an employee** is tested by GIFT-02 alone. The policy says so for GIFT-01 and is silent for GIFT-03; the disposition is `flag` either way.
+11. **Food and drink at a meal** are left out of GIFT-03 as well as GIFT-01: the meal rules govern them. GIFT-04 still covers them.
+12. **Every line on a Client Gifts receipt is a gift,** as the policy's sentence says, except gratuities and service fees. An unnamed line of $10 or more on such a receipt therefore breaks GIFT-01 whatever its category.
+13. **Domestic or international unknown.** The policy names no home currencies; the config lists them for the countries it names. For an employee from any other country, or a receipt with no currency, MEAL-01 is still decided when both caps give the same answer (at or below $75, or above $100) and is `UNDETERMINED` only in between.
+14. **A rule that cannot be decided sends the receipt to review.** EXC-01 lists exceptions and review signals only. The engine reports an undecided rule as a review signal under the rule's own ID, because passing a receipt it could not check would be a silent failure. The cases are: REG-03 and REG-04 with no euro rate; MEAL-01 as in item 13; DOC-01 and MEAL-02 when no USD total is recorded or can be worked out from the rate; LAUNDRY-01 on a trip with no length; DOC-03 for a declared type that is not in the coverage table.
+15. **Entity and line order.** The entity is derived from the employee's country through the config table, as the regional addendum defines it. Cited line items are listed in line-number order, so the output does not depend on input order.
 
 ### 5.7 Disposition (EXC-01)
 

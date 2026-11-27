@@ -94,3 +94,47 @@ def test_reg04_non_euro_receipt_needs_the_euro_rate(policy):
 def test_gold_emea_receipts_are_within_the_vat_threshold(gold_results):
     for receipt_id in ("RCP-008", "RCP-025", "RCP-031"):
         assert decision(gold_results[receipt_id], "REG-04").outcome == Outcome.SATISFIED
+
+
+def test_euro_rate_for_the_date_is_taken_from_another_receipt_that_day(policy):
+    # One EMEA employee, one day: a euro receipt and a dollar receipt. The euro receipt carries
+    # the euro rate for that date, so both are judged against the same cap (EUR 70 = $77).
+    from validator.engine.engine import evaluate_batch
+
+    euro = meal("66.00", receipt_id="A", employee_country="FR", currency="EUR", fx_rate_to_usd="1.10")
+    dollar = meal(
+        "40.00",
+        receipt_id="B",
+        employee_country="FR",
+        merchant_name="Bistro Two",
+        transaction_datetime="2026-04-14T19:00:00",
+    )
+    results = evaluate_batch([euro, dollar], policy)
+    for receipt_id in ("A", "B"):
+        assert "REG-03" in violations(results[receipt_id]), receipt_id
+    assert decision(results["B"], "REG-04").outcome == Outcome.SATISFIED  # $40 is EUR 36.36
+    # On its own the dollar receipt still has no euro rate to use.
+    assert decision(evaluate(dollar, (), policy), "REG-03").outcome == Outcome.UNDETERMINED
+
+
+def test_two_euro_rates_on_one_date_are_not_guessed_between(policy):
+    from validator.engine.engine import evaluate_batch
+
+    day = {"employee_country": "FR", "submitted_expense_type": "Office Supplies"}
+    first = make_case(
+        [{"cat": "office_supplies", "usd": "11.00"}],
+        receipt_id="A",
+        currency="EUR",
+        fx_rate_to_usd="1.10",
+        **day,
+    )
+    second = make_case(
+        [{"cat": "office_supplies", "usd": "12.00"}],
+        receipt_id="B",
+        currency="EUR",
+        fx_rate_to_usd="1.20",
+        **day,
+    )
+    dollar = make_case([{"cat": "office_supplies", "usd": "58.00"}], receipt_id="C", **day)
+    results = evaluate_batch([first, second, dollar], policy)
+    assert decision(results["C"], "REG-04").outcome == Outcome.UNDETERMINED

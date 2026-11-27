@@ -29,8 +29,8 @@ def reg_04(receipt, facts, p) -> Decision:
         return not_applicable("applies to EMEA employees only")
     if receipt.currency == "EUR" and receipt.total_amount is not None:
         total_eur = receipt.total_amount
-    elif receipt.total_amount_usd is not None and facts.eur_usd_rate:
-        total_eur = receipt.total_amount_usd / facts.eur_usd_rate
+    elif facts.total_usd is not None and facts.eur_usd_rate:
+        total_eur = facts.total_usd / facts.eur_usd_rate
     else:
         return undetermined("the total cannot be converted to euro: no euro rate for the transaction date")
     if total_eur > p.reg04_vat_eur:

@@ -52,6 +52,9 @@ class MealDay:
 
     rule_id: str  # MEAL-01, or REG-02 (APAC) or REG-03 (EMEA), which replace it
     cap_usd: Decimal | None  # None when the cap cannot be worked out (see the rule)
+    # Set with cap_usd None when it is unknown whether the day is domestic or international:
+    # the two caps it could be. The rule still decides when both give the same answer.
+    cap_bounds: tuple[Decimal, Decimal] | None
     per_person_usd: Decimal  # the per-person amounts of the day's meal receipts, added together
     receipt_ids: tuple[str, ...]  # the receipts that contribute
 
@@ -86,6 +89,7 @@ class Facts:
     approval_kind: str | None  # kind of the recorded reference, "unknown", or None when there is none
     entity: str  # APAC, EMEA or GLOBAL, from the employee's country
     mcc_tier: str  # high, medium or low
+    total_usd: Decimal | None  # the receipt total in USD; worked out from the rate when not recorded
     tables: Tables
     baggage: "Baggage | None"  # set when a baggage-delay reference is recorded
     otc_trip_total_usd: Decimal | None  # OTC medication across the trip's receipts; None with no trip
@@ -189,7 +193,7 @@ def derive_facts(
     attendees = _attendees(receipt)
     on_premise = receipt.mcc in tables.on_premise_mccs
     is_meal, meal_spend, per_person = _meal_basics(receipt, items, tables)
-    euro_rate = receipt.fx_rate_to_usd if receipt.currency == "EUR" else eur_usd_rate
+    euro_rate = _euro_rate(receipt, related, eur_usd_rate)
 
     official_lines, gifts = _gifts(receipt, items, is_meal, tables)
     meal_day = None
@@ -202,6 +206,7 @@ def derive_facts(
         approval_kind=approval_kind,
         entity=entity,
         mcc_tier=tables.mcc_risk.get(receipt.mcc, "low"),
+        total_usd=receipt_total_usd(receipt),
         tables=tables,
         baggage=_baggage(receipt, items, approval_kind, related, related_items),
         otc_trip_total_usd=_otc_trip_total(receipt, items, related, related_items),
@@ -218,6 +223,42 @@ def derive_facts(
         gifts=gifts,
         split=_split(receipt, items, gifts, meal_day, related, related_items, policy),
     )
+
+
+def receipt_total_usd(receipt: Receipt) -> Decimal | None:
+    """The receipt total in USD: the recorded figure, or the total in the receipt's currency
+    multiplied by its conversion rate. None when neither can be had."""
+    if receipt.total_amount_usd is not None:
+        return receipt.total_amount_usd
+    rate = receipt.fx_rate_to_usd
+    if rate is None and receipt.currency == "USD":
+        rate = Decimal("1")
+    if receipt.total_amount is None or rate is None:
+        return None
+    return receipt.total_amount * rate
+
+
+def _euro_rate(receipt: Receipt, related: Sequence[Case], supplied: Decimal | None) -> Decimal | None:
+    """The euro rate on the transaction date (REG-03, REG-04).
+
+    A euro receipt carries it. Otherwise it is the rate supplied by the caller, or the rate on
+    a related euro receipt of the same date. If those receipts disagree, no rate is chosen.
+    """
+    if receipt.currency == "EUR":
+        return receipt.fx_rate_to_usd
+    if supplied is not None:
+        return supplied
+    if receipt.transaction_datetime is None:
+        return None
+    same_date_rates = {
+        other.receipt.fx_rate_to_usd
+        for other in related
+        if other.receipt.currency == "EUR"
+        and other.receipt.fx_rate_to_usd is not None
+        and other.receipt.transaction_datetime is not None
+        and other.receipt.transaction_datetime.date() == receipt.transaction_datetime.date()
+    }
+    return same_date_rates.pop() if len(same_date_rates) == 1 else None
 
 
 def _attendees(receipt: Receipt) -> int | None:
@@ -243,7 +284,8 @@ def _meal_basics(
     if not receipt.itemized:
         # Not itemized: any receipt declared as a meal type, and its full total is meal spend.
         is_meal = declared_as_meal
-        spend = receipt.total_amount_usd if receipt.total_amount_usd is not None else _total(items)
+        total = receipt_total_usd(receipt)
+        spend = total if total is not None else _total(items)
     else:
         is_meal = declared_as_meal and any(item.category in ("food_beverage", "alcohol") for item in items)
         spend = _total([item for item in items if item.category in tables.meal_spend_categories])
@@ -273,6 +315,7 @@ def _meal_day(receipt, per_person, entity, euro_rate, related, related_items, po
                 if other_is_meal:
                     day.append((o, other_per_person))
 
+    bounds = None
     if entity == "APAC":
         rule_id, cap = "REG-02", params.reg02_cap_usd
     elif entity == "EMEA":
@@ -285,12 +328,14 @@ def _meal_day(receipt, per_person, entity, euro_rate, related, related_items, po
         if any(flag is True for flag in international):
             cap = params.meal_cap_international_usd
         elif any(flag is None for flag in international):
-            cap = None
+            # A home currency missing from the table, or a receipt with no currency recorded.
+            cap, bounds = None, (params.meal_cap_domestic_usd, params.meal_cap_international_usd)
         else:
             cap = params.meal_cap_domestic_usd
     return MealDay(
         rule_id=rule_id,
         cap_usd=cap,
+        cap_bounds=bounds,
         per_person_usd=sum((amount for _, amount in day), Decimal("0")),
         receipt_ids=tuple(sorted(r.receipt_id for r, _ in day)),
     )
@@ -381,7 +426,7 @@ def _split(
 
     replaces, members = [], set()
 
-    totals = [r.total_amount_usd for r, _ in group]
+    totals = [receipt_total_usd(r) for r, _ in group]
     if (
         all(not r.itemized for r, _ in group)
         and None not in totals

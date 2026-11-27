@@ -121,3 +121,15 @@ def test_offline_run_with_an_empty_cache_stops_with_a_clear_error(receipts, poli
             classifier=DirectClassifier(llm, policy),
         )
     assert not results.exists()
+
+
+def test_committed_cache_reproduces_committed_results(receipts, policy):
+    """The offline re-run: no key, no network, no spend, and the same file as the one committed."""
+    from validator.__main__ import RESULTS_PATH
+
+    llm = LLMClient(offline=True)
+    ledger_before = llm.ledger_path.read_text(encoding="utf-8")
+    rows = run_pipeline(receipts, llm=llm, policy=policy, classifier=DirectClassifier(llm, policy))
+    committed = [json.loads(line) for line in RESULTS_PATH.read_text(encoding="utf-8").splitlines()]
+    assert rows == committed
+    assert llm.ledger_path.read_text(encoding="utf-8") == ledger_before

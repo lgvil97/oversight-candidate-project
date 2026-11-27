@@ -21,7 +21,7 @@ The part that must be right is the policy engine. It is plain deterministic code
 
 **Non-goals**
 
-- A deployed service. The AWS design is a written page.
+- A service deployed to AWS. The AWS design is a written page; it is also run locally on the AWS Emulator (section 10).
 - Visual polish in the viewer.
 - A general rule language. See section 5.1.
 
@@ -355,6 +355,8 @@ The classifier is an interface with interchangeable implementations. The model, 
 
 **Which variant ships.** A, unless another beats it by more than the noise. The result is reported whichever way it falls.
 
+**What was built.** Variants A and B were built and measured (five runs each; no difference beyond the noise floor; A ships). Variant C and its development set were not built: they were the second item on the cut list in section 12.
+
 ### 6.8 Experiment tracking
 
 MLflow records the experiment. Its server runs in a container, started by the same Docker Compose file as the AWS Emulator (`deploy/local/compose.yaml`), with SQLite metadata and artifacts on a named volume. Both services are bound to `127.0.0.1` only. The MLflow client is installed with DSPy in an optional dependency group; the validator itself does not import either.
@@ -363,13 +365,11 @@ MLflow's artifacts are deliberately not stored in the emulator's S3: the emulato
 
 **No separate AI gateway.** A model gateway gives per-team keys, budgets and rate limits. This system has one service and one key, OpenRouter is already an aggregating gateway, and the controls in section 6.3 enforce the cap, the allowlist and the ledger in code, where they are tested and work offline. Because the client speaks the OpenAI-compatible protocol, putting a gateway in front later is a change of base URL. The AWS page covers this as a step before production, when several services share model access, and names the AWS-native option for it.
 
-- **Runs.** Each evaluation run is one MLflow run: parameters (variant, model, prompt version, policy version, repetition), metrics (the measures above), and artifacts (the result file and the confusion matrix).
-- **Traces.** DSPy calls are traced automatically, including the optimizer's calls in variant C. Direct calls are traced with tokens and cost attached.
-- **Prompt versions.** Each prompt that is measured is registered with a commit message, and the alias `production` marks the one that ships. The prompt files in git remain the source of truth; the registry's job is to tie a prompt version to the run that measured it.
+- **Runs.** Each repetition of each variant is one MLflow run: parameters (variant, model, prompt version, policy version, repetition), metrics (the measures above, tokens and cost), and artifacts (the result file and the confusion matrix).
+- **Per-call traces were not added.** The committed cache already holds every request and response, and the spend ledger every call's tokens and cost, so a trace view would show nothing new.
+- **Prompt versions were not registered in MLflow.** The prompt files in git are the source of truth and each run records its prompt version as a parameter. A registry earns its place in production, where a prompt can change without a code deploy; here it was the first item on the cut list.
 
 The MLflow database is not committed. A summary of the runs is exported to `outputs/experiments.json` and committed, and one command rebuilds the full MLflow record offline from the committed cache.
-
-For one developer the prompt registry largely repeats what git already does. It earns its place in production, where a prompt can change without a code deploy and each version carries its measured scores.
 
 ## 7. Evaluation
 
@@ -424,7 +424,7 @@ A Streamlit app that reads the committed outputs and the answers. Three views: t
 
 A one-page written design in `docs/aws-design.md` covering architecture, where the policy documents live and how an update reaches the system, authentication and secrets, a monthly cost estimate at 50,000 receipts a day with the working shown, and what to add before production. Two properties of this design feed it directly: the catalogue check is the gate for a policy update, and `related` receipts mean results must be stored where they can be found by employee and date, trip, and approval reference.
 
-**Local deployment on the AWS Emulator (required).** The written design is also deployed locally on the official AWS Emulator, so the architecture on the page is one that has been run. The same pipeline is wrapped in a thin Lambda handler; the policy documents and config live in S3 and the model key in Secrets Manager. One script under `deploy/local/` starts the emulator in Docker, creates the resources, deploys the handler and sends receipts through it. By default it runs against the cached model responses, so it costs nothing.
+**Local deployment on the AWS Emulator (required).** The written design is also deployed locally on the official AWS Emulator, so the architecture on the page is one that has been run. The same pipeline is wrapped in a handler with the Lambda signature; the policy documents and config live in S3, the model key in Secrets Manager and the results in DynamoDB. Scripts under `deploy/local/` start the emulator in Docker, create the resources and send receipts through the handler. It runs against the cached model responses, so it costs nothing. The handler runs in-process rather than inside an emulator Lambda, because the emulator's Python runtime cannot load pydantic's compiled core; `deploy/local/README.md` says what that does and does not prove.
 
 Limits, stated in the README: the emulator keeps state in memory only, runs one account, and does not enforce IAM, so it says nothing about the authentication design. Which operations the installed emulator build supports is checked before any deployment code is written; a service it does not support is named as such rather than worked around silently.
 

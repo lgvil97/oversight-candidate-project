@@ -59,3 +59,20 @@ def _no_real_key(monkeypatch, tmp_path_factory):
 
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setattr(llm, "ENV_FILE", tmp_path_factory.getbasetemp() / "no-such.env")
+
+
+@pytest.fixture
+def fake_transport():
+    from llm_fakes import FakeTransport
+
+    return FakeTransport()
+
+
+@pytest.fixture
+def fake_llm(tmp_path, fake_transport):
+    """A model client whose HTTP call is a stand-in; cache and ledger live in a temp folder."""
+    from llm_fakes import write_config
+
+    from validator.llm import LLMClient
+
+    return LLMClient(write_config(tmp_path), transport=fake_transport)

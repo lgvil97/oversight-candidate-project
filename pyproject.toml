@@ -13,7 +13,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-experiments = []
+# The classifier experiment: DSPy variants and MLflow tracking. The validator does not import either.
+experiments = ["dspy>=3.0", "mlflow>=3.0"]
 # The local deployment on the AWS Emulator. The validator and its tests do not need it.
 deploy = ["boto3>=1.40"]
 
@@ -33,7 +34,7 @@ packages = ["src/validator", "src/evaluation"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests", "deploy/local"]
+pythonpath = [".", "tests", "deploy/local"]
 addopts = "--import-mode=importlib"
 
 [tool.ruff]

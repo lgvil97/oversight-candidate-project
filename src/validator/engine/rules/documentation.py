@@ -7,8 +7,10 @@ from validator.engine.registry import rule
 @rule("DOC-01")
 def doc_01(receipt, facts, p) -> Decision:
     """A receipt above the itemization threshold must be itemized."""
-    if receipt.itemized:
+    if receipt.itemized and receipt.line_items:
         return satisfied("the receipt is itemized")
+    # A receipt marked as itemized that lists nothing cannot be audited either: it is judged
+    # as not itemized.
     if facts.total_usd is None:
         return undetermined("the receipt is not itemized and shows no total that can be compared in USD")
     if facts.total_usd > p.doc01_itemization_usd:

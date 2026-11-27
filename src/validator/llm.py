@@ -86,7 +86,12 @@ def worst_case_cost(request_bytes: int, max_tokens: int, prices: dict) -> Decima
 
 class LLMClient:
     def __init__(
-        self, config_path: Path = CONFIG_PATH, *, offline: bool = False, transport: Transport | None = None
+        self,
+        config_path: Path = CONFIG_PATH,
+        *,
+        offline: bool = False,
+        transport: Transport | None = None,
+        api_key: str | None = None,
     ):
         config = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
         root = Path(config_path).resolve().parent.parent
@@ -106,7 +111,13 @@ class LLMClient:
             for name, entry in config["models"].items()
         }
         self._transport = transport
+        # A key handed in by the caller (a deployed service that read it from a secret store).
+        # Otherwise it is read from the environment or .env when a paid call is first needed.
+        self._api_key = api_key
         self._run_spent = Decimal(0)
+
+    def _key(self) -> str:
+        return self._api_key or _api_key()
 
     def complete_json(
         self,
@@ -184,7 +195,7 @@ class LLMClient:
             )
 
         # 4. Call
-        transport = self._transport or _openrouter_transport(self.base_url, _api_key())
+        transport = self._transport or _openrouter_transport(self.base_url, self._key())
         raw = transport(payload)
 
         # 5. Ledger: a call that returned usage was charged, whatever came back.
@@ -336,7 +347,9 @@ def _openrouter_transport(base_url: str, api_key: str) -> Transport:
     """The real HTTP call, through the OpenAI-compatible client pointed at OpenRouter."""
     from openai import OpenAI
 
-    client = OpenAI(base_url=base_url, api_key=api_key)
+    # No retries inside the HTTP client: a retried attempt could be charged without passing the
+    # budget check or reaching the ledger. Callers decide whether to ask again.
+    client = OpenAI(base_url=base_url, api_key=api_key, max_retries=0)
 
     def send(payload: dict) -> dict:
         standard = {

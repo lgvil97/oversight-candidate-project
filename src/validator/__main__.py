@@ -22,8 +22,12 @@ def _run(args: argparse.Namespace) -> None:
     llm = LLMClient(offline=args.offline)
     spent_before = llm.spent_usd()
     try:
+        receipts = load_receipts(RECEIPTS_PATH)
+    except ValueError as error:
+        sys.exit(f"Run stopped before any receipt was evaluated: {error}")
+    try:
         rows = run_to_file(
-            load_receipts(RECEIPTS_PATH),
+            receipts,
             RESULTS_PATH,
             llm=llm,
             policy=policy,

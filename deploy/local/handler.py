@@ -21,7 +21,7 @@ import yaml
 
 from validator.classifier import DirectClassifier
 from validator.engine.catalogue import Policy, PolicyError, load_policy
-from validator.llm import KEY_NAME, BudgetExceeded, CacheMiss, LLMClient
+from validator.llm import BudgetExceeded, CacheMiss, LLMClient
 from validator.loader import receipt_from_record
 from validator.models import Receipt
 from validator.pipeline import run_pipeline
@@ -72,12 +72,10 @@ def handle(event: dict, *, s3, secrets, dynamodb, settings: Settings) -> dict:
         return _response(500, {"error": f"policy check failed, nothing was evaluated: {error}"})
 
     # The key is fetched on every request, so a rotated secret is picked up without a deploy.
-    # It is handed to the model client through the environment and only for a paid run.
+    # It is handed straight to the model client, and only for a paid run: it is never put in
+    # the environment, a file or a log.
     key = secrets.get_secret_value(SecretId=settings.key_secret)["SecretString"]
-    if not settings.offline:
-        os.environ[KEY_NAME] = key
-
-    llm = LLMClient(offline=settings.offline)
+    llm = LLMClient(offline=settings.offline, api_key=None if settings.offline else key)
     try:
         rows = run_pipeline(receipts, llm=llm, policy=policy, classifier=DirectClassifier(llm, policy))
     except ValueError as error:

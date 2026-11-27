@@ -6,6 +6,7 @@ the rule (or the threshold) that no longer matches.
 """
 
 import hashlib
+import re
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -180,6 +181,10 @@ def _load_params(entries: dict, doc_rules: dict[str, DocRule]) -> Params:
         elif not quote or plain(quote) not in doc_rules[rule_id].text:
             raise PolicyError(f"params.{name}: quote not found in the text of {rule_id}: {quote!r}")
         value = entry.get("value")
+        if quote and re.search(r"\d", quote) and re.fullmatch(r"\d+(\.\d+)?", str(value)):
+            # The sentence states the number: the configured value must be that number.
+            if not re.search(rf"(?<![\d.])0*{re.escape(str(value))}(?!\d)", quote):
+                raise PolicyError(f"params.{name}: value {value} is not the number in its quote: {quote!r}")
         # A decimal written as a YAML float would pass through binary floating point.
         if isinstance(value, float):
             raise PolicyError(f'params.{name}: write decimal values in quotes, e.g. "0.5"')

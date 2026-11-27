@@ -13,6 +13,29 @@ _ANSWER_FIELDS = ("labels", "notes")
 _LINE_ANSWER_FIELDS = ("labels",)
 
 
+def receipt_from_record(record: dict) -> Receipt:
+    """A Receipt from one JSON record, with the answer fields dropped. Raises ``ValueError``
+    saying what is wrong when the record is not a receipt."""
+    if not isinstance(record, dict):
+        raise ValueError("expected a JSON object")
+    record = dict(record)
+    for field in _ANSWER_FIELDS:
+        record.pop(field, None)
+    lines = record.get("line_items")
+    if isinstance(lines, list):
+        record["line_items"] = [
+            {k: v for k, v in line.items() if k not in _LINE_ANSWER_FIELDS}
+            if isinstance(line, dict)
+            else line
+            for line in lines
+        ]
+    try:
+        return Receipt.model_validate(record)
+    except ValidationError as error:
+        problems = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors()[:5])
+        raise ValueError(problems) from error
+
+
 def load_receipts(path: Path) -> list[Receipt]:
     """Load one receipt per line, dropping the answer fields.
 
@@ -30,19 +53,8 @@ def load_receipts(path: Path) -> list[Receipt]:
                 record = json.loads(line, parse_float=Decimal)
             except json.JSONDecodeError as error:
                 raise ValueError(f"{where}: not valid JSON: {error.msg}") from error
-            if not isinstance(record, dict):
-                raise ValueError(f"{where}: not a valid receipt: expected a JSON object")
-            for field in _ANSWER_FIELDS:
-                record.pop(field, None)
-            for item in record.get("line_items") or []:
-                if isinstance(item, dict):
-                    for field in _LINE_ANSWER_FIELDS:
-                        item.pop(field, None)
             try:
-                receipts.append(Receipt.model_validate(record))
-            except ValidationError as error:
-                problems = "; ".join(
-                    f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors()[:5]
-                )
-                raise ValueError(f"{where}: not a valid receipt: {problems}") from error
+                receipts.append(receipt_from_record(record))
+            except ValueError as error:
+                raise ValueError(f"{where}: not a valid receipt: {error}") from error
     return receipts

@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AWS design, with the parts run on the local emulator marked",
+    "output": "docs/diagrams/aws.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "git@github.com:lgvil97/oversight-candidate-project.git",
+      "revision": "4c7de44fbb78d60cde7be4721e712153bdcd829f",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Expense platform",
+      "sublabel": "internal service, IAM role",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 34,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "cloud",
+      "label": "API Gateway",
+      "sublabel": "HTTP API, IAM authorization",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 7,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "intake",
+      "type": "backend",
+      "label": "Lambda: intake",
+      "sublabel": "accept a batch, return at once",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 7,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "SQS queue",
+      "sublabel": "retries, dead-letter queue",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 7,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "validator",
+      "type": "backend",
+      "label": "Lambda: validator",
+      "sublabel": "container image; the pipeline",
+      "tag": "run locally, in-process",
+      "sources": [
+        {
+          "path": "deploy/local/handler.py",
+          "line": 62,
+          "end_line": 95
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "database",
+      "label": "S3, versioned",
+      "sublabel": "catalogue + 9 policy documents",
+      "tag": "run on the emulator",
+      "sources": [
+        {
+          "path": "deploy/local/deploy.py",
+          "line": 31,
+          "end_line": 50
+        },
+        {
+          "path": "deploy/local/handler.py",
+          "line": 114,
+          "end_line": 130
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "Secrets Manager",
+      "sublabel": "model key",
+      "tag": "run on the emulator",
+      "sources": [
+        {
+          "path": "deploy/local/deploy.py",
+          "line": 53,
+          "end_line": 58
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "type": "database",
+      "label": "DynamoDB",
+      "sublabel": "results; 3 lookup indexes",
+      "tag": "run on the emulator",
+      "sources": [
+        {
+          "path": "deploy/local/deploy.py",
+          "line": 61,
+          "end_line": 88
+        },
+        {
+          "path": "deploy/local/handler.py",
+          "line": 135,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "Lambda: read result",
+      "sublabel": "GET by receipt ID",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 7,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "Model",
+      "sublabel": "HTTPS; Amazon Bedrock before production",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 62,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "type": "cloud",
+      "label": "CloudWatch",
+      "sublabel": "logs, metrics, alarms",
+      "sources": [
+        {
+          "path": "docs/aws-design.md",
+          "line": 7,
+          "end_line": 25
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS account, one Region",
+      "wraps": [
+        "api",
+        "intake",
+        "queue",
+        "validator",
+        "s3",
+        "secrets",
+        "results",
+        "read",
+        "watch"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "submit",
+      "from": "caller",
+      "to": "api",
+      "label": "signed HTTPS",
+      "variant": "security"
+    },
+    {
+      "id": "api-intake",
+      "from": "api",
+      "to": "intake",
+      "label": "POST receipts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "enqueue",
+      "from": "intake",
+      "to": "queue",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consume",
+      "from": "queue",
+      "to": "validator",
+      "label": "batch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "policy",
+      "from": "validator",
+      "to": "s3",
+      "label": "load and check policy"
+    },
+    {
+      "id": "key",
+      "from": "validator",
+      "to": "secrets",
+      "label": "read key",
+      "variant": "security"
+    },
+    {
+      "id": "store",
+      "from": "validator",
+      "to": "results",
+      "label": "store, look up related",
+      "variant": "emphasis"
+    },
+    {
+      "id": "classify",
+      "from": "validator",
+      "to": "model",
+      "label": "classify lines",
+      "variant": "dashed"
+    },
+    {
+      "id": "api-read",
+      "from": "api",
+      "to": "read",
+      "label": "GET result"
+    },
+    {
+      "id": "read-results",
+      "from": "read",
+      "to": "results",
+      "label": "get item"
+    },
+    {
+      "id": "logs",
+      "from": "validator",
+      "to": "watch",
+      "label": "logs",
+      "variant": "dashed"
+    }
+  ]
+}

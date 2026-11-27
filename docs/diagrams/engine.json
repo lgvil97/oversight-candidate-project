@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Policy engine: facts, one decision per rule, disposition",
+    "output": "docs/diagrams/engine.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "git@github.com:lgvil97/oversight-candidate-project.git",
+      "revision": "4c7de44fbb78d60cde7be4721e712153bdcd829f",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "case",
+      "type": "external",
+      "label": "Case",
+      "sublabel": "receipt + classified items",
+      "sources": [
+        {
+          "path": "src/validator/engine/facts.py",
+          "line": 96,
+          "end_line": 102
+        }
+      ]
+    },
+    {
+      "id": "related",
+      "type": "database",
+      "label": "Related receipts",
+      "sublabel": "same employee and date, trip, reference",
+      "sources": [
+        {
+          "path": "src/validator/engine/facts.py",
+          "line": 112,
+          "end_line": 133
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "database",
+      "label": "config/policy.yaml",
+      "sublabel": "thresholds and tables",
+      "sources": [
+        {
+          "path": "src/validator/engine/catalogue.py",
+          "line": 63,
+          "end_line": 85
+        }
+      ]
+    },
+    {
+      "id": "facts",
+      "type": "backend",
+      "label": "1. derive_facts",
+      "sublabel": "everything a rule needs, once",
+      "tag": "precedence is settled here",
+      "sources": [
+        {
+          "path": "src/validator/engine/facts.py",
+          "line": 184,
+          "end_line": 230
+        }
+      ]
+    },
+    {
+      "id": "regime",
+      "type": "security",
+      "label": "alcohol_regime",
+      "sublabel": "exactly one rule governs",
+      "sources": [
+        {
+          "path": "src/validator/engine/facts.py",
+          "line": 459,
+          "end_line": 480
+        }
+      ]
+    },
+    {
+      "id": "reg01",
+      "type": "backend",
+      "label": "REG-01",
+      "sublabel": "never reimbursable",
+      "sources": [
+        {
+          "path": "src/validator/engine/rules/alcohol.py",
+          "line": 71,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "alc03",
+      "type": "backend",
+      "label": "ALC-03",
+      "sublabel": "retail: never reimbursable",
+      "sources": [
+        {
+          "path": "src/validator/engine/rules/alcohol.py",
+          "line": 63,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "alc02",
+      "type": "backend",
+      "label": "ALC-02",
+      "sublabel": "permitted, $30 per attendee",
+      "sources": [
+        {
+          "path": "src/validator/engine/rules/alcohol.py",
+          "line": 51,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "alc01",
+      "type": "backend",
+      "label": "ALC-01",
+      "sublabel": "no entertainment context",
+      "sources": [
+        {
+          "path": "src/validator/engine/rules/alcohol.py",
+          "line": 35,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "2. One function per rule",
+      "sublabel": "36 rules, one Decision each",
+      "sources": [
+        {
+          "path": "src/validator/engine/engine.py",
+          "line": 26,
+          "end_line": 51
+        },
+        {
+          "path": "src/validator/engine/registry.py",
+          "line": 31,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "security",
+      "label": "EXC-04 checks",
+      "sublabel": "scope and cited lines",
+      "sources": [
+        {
+          "path": "src/validator/engine/engine.py",
+          "line": 71,
+          "end_line": 96
+        }
+      ]
+    },
+    {
+      "id": "disposition",
+      "type": "backend",
+      "label": "3. disposition",
+      "sublabel": "EXC-01: flag, review or pass",
+      "sources": [
+        {
+          "path": "src/validator/engine/disposition.py",
+          "line": 11,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "type": "database",
+      "label": "EngineResult",
+      "sublabel": "decisions are the audit trace",
+      "sources": [
+        {
+          "path": "src/validator/engine/engine.py",
+          "line": 18,
+          "end_line": 23
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "case-to-facts",
+      "from": "case",
+      "to": "facts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "related-to-facts",
+      "from": "related",
+      "to": "facts"
+    },
+    {
+      "id": "policy-to-facts",
+      "from": "policy",
+      "to": "facts"
+    },
+    {
+      "id": "facts-to-rules",
+      "from": "facts",
+      "to": "rules",
+      "label": "Facts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rules-to-checks",
+      "from": "rules",
+      "to": "checks",
+      "label": "Decision",
+      "variant": "emphasis"
+    },
+    {
+      "id": "checks-to-disposition",
+      "from": "checks",
+      "to": "disposition",
+      "variant": "emphasis"
+    },
+    {
+      "id": "disposition-to-result",
+      "from": "disposition",
+      "to": "result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "facts-to-regime",
+      "from": "facts",
+      "to": "regime",
+      "label": "worked example"
+    },
+    {
+      "id": "regime-reg01",
+      "from": "regime",
+      "to": "reg01",
+      "label": "1. APAC employee"
+    },
+    {
+      "id": "regime-alc03",
+      "from": "regime",
+      "to": "alc03",
+      "label": "2. not a restaurant, bar or hotel"
+    },
+    {
+      "id": "regime-alc02",
+      "from": "regime",
+      "to": "alc02",
+      "label": "3. Client Entertainment, 2+ attendees"
+    },
+    {
+      "id": "regime-alc01",
+      "from": "regime",
+      "to": "alc01",
+      "label": "4. otherwise"
+    }
+  ]
+}

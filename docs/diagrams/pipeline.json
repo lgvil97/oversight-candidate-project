@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Expense policy validator: the five-stage pipeline",
+    "output": "docs/diagrams/pipeline.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "git@github.com:lgvil97/oversight-candidate-project.git",
+      "revision": "4c7de44fbb78d60cde7be4721e712153bdcd829f",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "receipts",
+      "type": "database",
+      "label": "data/receipts.jsonl",
+      "sublabel": "32 receipts with their answers",
+      "sources": [
+        {
+          "path": "src/validator/loader.py",
+          "line": 39,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Loader",
+      "sublabel": "drops labels and notes",
+      "sources": [
+        {
+          "path": "src/validator/loader.py",
+          "line": 12,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "type": "security",
+      "label": "Answers (Gold)",
+      "sublabel": "evaluation and tests only",
+      "sources": [
+        {
+          "path": "src/evaluation/gold.py",
+          "line": 43,
+          "end_line": 62
+        }
+      ]
+    },
+    {
+      "id": "normaliser",
+      "type": "backend",
+      "label": "1. Normaliser",
+      "sublabel": "clean text, translate non-English",
+      "sources": [
+        {
+          "path": "src/validator/normaliser.py",
+          "line": 67,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "classifier",
+      "type": "backend",
+      "label": "2. Item classifier",
+      "sublabel": "category, confidence, recipient",
+      "tag": "code guards on the answer",
+      "sources": [
+        {
+          "path": "src/validator/classifier.py",
+          "line": 43,
+          "end_line": 62,
+          "label": "what the model is shown"
+        },
+        {
+          "path": "src/validator/classifier.py",
+          "line": 126,
+          "end_line": 170,
+          "label": "guards"
+        }
+      ]
+    },
+    {
+      "id": "retriever",
+      "type": "backend",
+      "label": "3. Policy retriever",
+      "sublabel": "rules that could apply",
+      "sources": [
+        {
+          "path": "src/validator/retriever.py",
+          "line": 40,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "4. Policy engine",
+      "sublabel": "facts, decisions, disposition",
+      "tag": "no model call",
+      "sources": [
+        {
+          "path": "src/validator/engine/engine.py",
+          "line": 26,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "reporter",
+      "type": "backend",
+      "label": "5. Exception reporter",
+      "sublabel": "output rows with policy text",
+      "sources": [
+        {
+          "path": "src/validator/reporter.py",
+          "line": 17,
+          "end_line": 78
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "type": "database",
+      "label": "outputs/results.jsonl",
+      "sublabel": "one row per receipt",
+      "sources": [
+        {
+          "path": "src/validator/pipeline.py",
+          "line": 62,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "security",
+      "label": "Model client",
+      "sublabel": "allowlist, cache, budget, ledger",
+      "tag": "the only door to a model",
+      "sources": [
+        {
+          "path": "src/validator/llm.py",
+          "line": 111,
+          "end_line": 215
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "cache/llm/",
+      "sublabel": "one file per request",
+      "sources": [
+        {
+          "path": "src/validator/llm.py",
+          "line": 133,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "spend_ledger.jsonl",
+      "sublabel": "one line per paid call",
+      "sources": [
+        {
+          "path": "src/validator/llm.py",
+          "line": 223,
+          "end_line": 237
+        }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "type": "external",
+      "label": "OpenRouter",
+      "sublabel": "anthropic/claude-haiku-5.5",
+      "sources": [
+        {
+          "path": "config/llm.yaml",
+          "line": 4,
+          "end_line": 5
+        },
+        {
+          "path": "src/validator/llm.py",
+          "line": 335,
+          "end_line": 350
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "database",
+      "label": "config/policy.yaml",
+      "sublabel": "catalogue, checked against the 9 policy documents",
+      "sources": [
+        {
+          "path": "src/validator/engine/catalogue.py",
+          "line": 63,
+          "end_line": 85
+        }
+      ]
+    },
+    {
+      "id": "evaluation",
+      "type": "backend",
+      "label": "Evaluation",
+      "sublabel": "metrics.json",
+      "sources": [
+        {
+          "path": "src/evaluation/run.py",
+          "line": 74,
+          "end_line": 110
+        }
+      ]
+    },
+    {
+      "id": "viewer",
+      "type": "frontend",
+      "label": "Viewer",
+      "sublabel": "Streamlit",
+      "sources": [
+        {
+          "path": "viewer/app.py",
+          "line": 47,
+          "end_line": 52
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "read-receipts",
+      "from": "receipts",
+      "to": "loader"
+    },
+    {
+      "id": "to-normaliser",
+      "from": "loader",
+      "to": "normaliser",
+      "label": "Receipt, no answers",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-gold",
+      "from": "receipts",
+      "to": "gold",
+      "label": "labels, notes",
+      "variant": "security"
+    },
+    {
+      "id": "to-classifier",
+      "from": "normaliser",
+      "to": "classifier",
+      "label": "lines",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-retriever",
+      "from": "classifier",
+      "to": "retriever",
+      "label": "items",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-engine",
+      "from": "retriever",
+      "to": "engine",
+      "label": "rules",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-reporter",
+      "from": "engine",
+      "to": "reporter",
+      "label": "decisions",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write-results",
+      "from": "reporter",
+      "to": "results",
+      "variant": "emphasis"
+    },
+    {
+      "id": "translate",
+      "from": "normaliser",
+      "to": "llm",
+      "label": "translate"
+    },
+    {
+      "id": "classify",
+      "from": "classifier",
+      "to": "llm",
+      "label": "classify"
+    },
+    {
+      "id": "cache-io",
+      "from": "llm",
+      "to": "cache",
+      "label": "read, write"
+    },
+    {
+      "id": "ledger-append",
+      "from": "llm",
+      "to": "ledger",
+      "label": "append"
+    },
+    {
+      "id": "call-model",
+      "from": "llm",
+      "to": "openrouter",
+      "label": "on a cache miss",
+      "variant": "dashed"
+    },
+    {
+      "id": "policy-to-retriever",
+      "from": "policy",
+      "to": "retriever",
+      "label": "triggers"
+    },
+    {
+      "id": "policy-to-engine",
+      "from": "policy",
+      "to": "engine",
+      "label": "thresholds"
+    },
+    {
+      "id": "results-to-evaluation",
+      "from": "results",
+      "to": "evaluation"
+    },
+    {
+      "id": "gold-to-evaluation",
+      "from": "gold",
+      "to": "evaluation",
+      "variant": "security"
+    },
+    {
+      "id": "evaluation-to-viewer",
+      "from": "evaluation",
+      "to": "viewer"
+    }
+  ]
+}

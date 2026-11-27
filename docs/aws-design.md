@@ -4,13 +4,7 @@ How the validator would run on AWS. The parts marked **run locally** were deploy
 
 ## 1. Architecture
 
-```
-expense platform --> API Gateway (HTTP API, IAM auth) --> Lambda: intake --> SQS queue --> Lambda: validator
-                              |                                                             |   |   |
-                              +--> Lambda: read result <-- DynamoDB: results <--------------+   |   +--> model (HTTPS)
-                                                                             S3: policy <-------+
-                                                                             Secrets Manager: model key
-```
+![AWS architecture: API Gateway, an intake Lambda, an SQS queue, the validator Lambda, S3, Secrets Manager, DynamoDB, a read Lambda and CloudWatch, with the parts run on the emulator marked](diagrams/aws.svg)
 
 | Part | Role | Run locally |
 |---|---|---|

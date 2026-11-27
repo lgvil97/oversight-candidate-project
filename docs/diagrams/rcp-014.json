@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "One receipt end to end: RCP-014",
+    "output": "docs/diagrams/rcp-014.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "git@github.com:lgvil97/oversight-candidate-project.git",
+      "revision": "4c7de44fbb78d60cde7be4721e712153bdcd829f",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "run_pipeline",
+      "sublabel": "pipeline.py",
+      "sources": [
+        {
+          "path": "src/validator/pipeline.py",
+          "line": 19,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "normaliser",
+      "type": "backend",
+      "label": "Normaliser",
+      "sublabel": "stage 1",
+      "sources": [
+        {
+          "path": "src/validator/normaliser.py",
+          "line": 67,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "classifier",
+      "type": "backend",
+      "label": "Classifier",
+      "sublabel": "stage 2",
+      "sources": [
+        {
+          "path": "src/validator/classifier.py",
+          "line": 223,
+          "end_line": 267
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "security",
+      "label": "Model client",
+      "sublabel": "cache, budget, ledger",
+      "sources": [
+        {
+          "path": "src/validator/llm.py",
+          "line": 111,
+          "end_line": 215
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "OpenRouter",
+      "sublabel": "claude-haiku-5.5",
+      "sources": [
+        {
+          "path": "src/validator/llm.py",
+          "line": 335,
+          "end_line": 350
+        }
+      ]
+    },
+    {
+      "id": "retriever",
+      "type": "backend",
+      "label": "Retriever",
+      "sublabel": "stage 3",
+      "sources": [
+        {
+          "path": "src/validator/retriever.py",
+          "line": 40,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Policy engine",
+      "sublabel": "stage 4",
+      "sources": [
+        {
+          "path": "src/validator/engine/engine.py",
+          "line": 54,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "reporter",
+      "type": "backend",
+      "label": "Reporter",
+      "sublabel": "stage 5",
+      "sources": [
+        {
+          "path": "src/validator/reporter.py",
+          "line": 17,
+          "end_line": 78
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "normalise",
+      "from": "pipeline",
+      "to": "normaliser",
+      "y": 160,
+      "label": "normalise(RCP-014)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "normalised",
+      "from": "normaliser",
+      "to": "pipeline",
+      "y": 192,
+      "label": "4 lines, all English: no model call",
+      "variant": "return"
+    },
+    {
+      "id": "classify",
+      "from": "pipeline",
+      "to": "classifier",
+      "y": 224,
+      "label": "classify(receipt, lines)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ask",
+      "from": "classifier",
+      "to": "llm",
+      "y": 256,
+      "label": "merchant, MCC 5411, 4 lines",
+      "variant": "default"
+    },
+    {
+      "id": "call",
+      "from": "llm",
+      "to": "model",
+      "y": 288,
+      "label": "chat completion, on a cache miss",
+      "variant": "default"
+    },
+    {
+      "id": "answer",
+      "from": "model",
+      "to": "llm",
+      "y": 320,
+      "label": "JSON: 4 categories",
+      "variant": "return"
+    },
+    {
+      "id": "ledgered",
+      "from": "llm",
+      "to": "classifier",
+      "y": 352,
+      "label": "answer; cached and ledgered",
+      "variant": "return"
+    },
+    {
+      "id": "classified",
+      "from": "classifier",
+      "to": "pipeline",
+      "y": 384,
+      "label": "3 household_goods, 1 alcohol",
+      "variant": "return"
+    },
+    {
+      "id": "retrieve",
+      "from": "pipeline",
+      "to": "retriever",
+      "y": 416,
+      "label": "retrieve(receipt, items)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "retrieved",
+      "from": "retriever",
+      "to": "pipeline",
+      "y": 448,
+      "label": "13 of 36 rules",
+      "variant": "return"
+    },
+    {
+      "id": "evaluate",
+      "from": "pipeline",
+      "to": "engine",
+      "y": 480,
+      "label": "evaluate_batch(cases)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "decided",
+      "from": "engine",
+      "to": "pipeline",
+      "y": 512,
+      "label": "ALC-03, HOUSE-01, DOC-03, MCC-02: flag",
+      "variant": "return"
+    },
+    {
+      "id": "report",
+      "from": "pipeline",
+      "to": "reporter",
+      "y": 544,
+      "label": "build_output",
+      "variant": "emphasis"
+    },
+    {
+      "id": "row",
+      "from": "reporter",
+      "to": "pipeline",
+      "y": 576,
+      "label": "row with policy text as evidence",
+      "variant": "return"
+    }
+  ]
+}

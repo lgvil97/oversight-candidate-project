@@ -42,6 +42,10 @@ The part that must be right is the policy engine. It is plain deterministic code
 
 ## 4. Architecture
 
+![The five-stage pipeline: loader, normaliser, classifier, retriever, engine, reporter, with the model client, cache, ledger, policy catalogue, evaluation and viewer](diagrams/pipeline.svg)
+
+The same flow in text:
+
 ```
 receipts.jsonl
      |
@@ -157,6 +161,8 @@ This is how a policy update is caught. If a document changes underneath the code
 A hash of the policy documents and the config is stamped on every result as `policy_version`.
 
 ### 5.3 Three steps: facts, evaluate, dispose
+
+![The policy engine: a case, its related receipts and the policy config feed derive_facts; each rule returns one decision; the EXC-04 checks and the disposition follow. The alcohol decision table is shown as the worked example of precedence.](diagrams/engine.svg)
 
 ```
 1. Facts     Derived once per receipt, from the receipt, its related receipts and the config.

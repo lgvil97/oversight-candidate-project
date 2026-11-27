@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from evaluation.gold import Gold, load_gold
+from validator.engine.catalogue import Policy, load_policy
 from validator.loader import load_receipts
 from validator.models import Receipt
 
@@ -20,3 +21,8 @@ def receipts() -> list[Receipt]:
 @pytest.fixture(scope="session")
 def gold() -> dict[str, Gold]:
     return load_gold(RECEIPTS_PATH)
+
+
+@pytest.fixture(scope="session")
+def policy() -> Policy:
+    return load_policy()

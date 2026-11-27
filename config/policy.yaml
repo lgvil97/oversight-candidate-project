@@ -94,6 +94,9 @@ tables:
   # Alcohol from any other merchant is retail (ALC-03). MCC-03: a bar is never retail.
   on_premise_mccs: ["5812", "5813", "7011"]
 
+  # ALC-01: the declared type under which alcohol can be reimbursed
+  alc01_permitted_types: ["Client Entertainment"]
+
   # MEAL-01: the declared types that make a meal receipt, and the categories that count as meal spend
   meal_types: &meal_types ["Meals - Individual", "Meals - Team", "Client Entertainment"]
   meal_spend_categories: [food_beverage, alcohol, service_fee]

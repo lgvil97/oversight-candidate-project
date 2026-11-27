@@ -7,6 +7,7 @@ items a rule may count, is settled here before any rule runs.
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Literal
 
 from validator.engine.catalogue import Policy
 from validator.engine.decision import line_order
@@ -46,6 +47,20 @@ class Baggage:
 
 
 @dataclass(frozen=True)
+class MealDay:
+    """One employee's meal receipts on one calendar date, against the cap that governs them."""
+
+    rule_id: str  # MEAL-01, or REG-02 (APAC) or REG-03 (EMEA), which replace it
+    cap_usd: Decimal | None  # None when the cap cannot be worked out (see the rule)
+    per_person_usd: Decimal  # the per-person amounts of the day's meal receipts, added together
+    receipt_ids: tuple[str, ...]  # the receipts that contribute
+
+
+# The rule that governs the alcohol on a receipt. Exactly one applies.
+AlcoholRegime = Literal["REG-01", "ALC-03", "ALC-02", "ALC-01"]
+
+
+@dataclass(frozen=True)
 class Facts:
     items: tuple[EngineItem, ...]  # items a rule may use, in line order
     uncertain: tuple[EngineItem, ...]  # items below the confidence threshold (EXC-03); used by no other rule
@@ -55,6 +70,17 @@ class Facts:
     tables: Tables
     baggage: "Baggage | None"  # set when a baggage-delay reference is recorded
     otc_trip_total_usd: Decimal | None  # OTC medication across the trip's receipts; None with no trip
+    on_premise: bool  # the merchant serves alcohol on the premises (restaurant, bar, hotel)
+    is_international: bool | None  # receipt currency differs from the home currency; None when unknown
+    attendees: int | None  # the recorded attendee count; None when not recorded or below one
+    is_meal_receipt: bool  # as MEAL-01 defines it
+    meal_spend_usd: Decimal  # food, drink and gratuity lines; the full total when not itemized
+    per_person_usd: Decimal  # meal spend divided by the attendee count, or by one
+    meal_day: "MealDay | None"  # set for a meal receipt
+    alcohol_regime: (
+        AlcoholRegime | None
+    )  # the one rule that governs this receipt's alcohol; None with no alcohol
+    eur_usd_rate: Decimal | None  # the receipt's own rate when paid in euro, else the supplied rate
 
 
 def related_cases(case: Case, all_cases: Sequence[Case]) -> tuple[Case, ...]:
@@ -137,16 +163,131 @@ def derive_facts(
     related_items = {other.receipt.receipt_id: usable_items(other, policy)[0] for other in related}
     approval_kind = _approval_kind(receipt.pre_approval_ref, tables)
 
+    entity = _entity(receipt.employee_country, tables)
+    attendees = _attendees(receipt)
+    on_premise = receipt.mcc in tables.on_premise_mccs
+    is_meal, meal_spend, per_person = _meal_basics(receipt, items, tables)
+    euro_rate = receipt.fx_rate_to_usd if receipt.currency == "EUR" else eur_usd_rate
+
     return Facts(
         items=items,
         uncertain=uncertain,
         approval_kind=approval_kind,
-        entity=_entity(receipt.employee_country, tables),
+        entity=entity,
         mcc_tier=tables.mcc_risk.get(receipt.mcc, "low"),
         tables=tables,
         baggage=_baggage(receipt, items, approval_kind, related, related_items),
         otc_trip_total_usd=_otc_trip_total(receipt, items, related, related_items),
+        on_premise=on_premise,
+        is_international=_is_international(receipt, tables),
+        attendees=attendees,
+        is_meal_receipt=is_meal,
+        meal_spend_usd=meal_spend,
+        per_person_usd=per_person,
+        meal_day=_meal_day(receipt, per_person, entity, euro_rate, related, related_items, policy)
+        if is_meal
+        else None,
+        alcohol_regime=_alcohol_regime(receipt, items, entity, on_premise, attendees, policy),
+        eur_usd_rate=euro_rate,
     )
+
+
+def _attendees(receipt: Receipt) -> int | None:
+    """A count below one is treated as not recorded."""
+    count = receipt.attendee_count
+    return count if count is not None and count >= 1 else None
+
+
+def _is_international(receipt: Receipt, tables: Tables) -> bool | None:
+    """MEAL-01: travel is international when the receipt's currency differs from the currency
+    of the employee's home country."""
+    home = tables.home_currency.get(receipt.employee_country)
+    if receipt.currency is None or home is None:
+        return None
+    return receipt.currency != home
+
+
+def _meal_basics(
+    receipt: Receipt, items: Sequence[EngineItem], tables: Tables
+) -> tuple[bool, Decimal, Decimal]:
+    """MEAL-01's definitions: (is a meal receipt, meal spend in USD, meal spend per person)."""
+    declared_as_meal = receipt.submitted_expense_type in tables.meal_types
+    if not receipt.itemized:
+        # Not itemized: any receipt declared as a meal type, and its full total is meal spend.
+        is_meal = declared_as_meal
+        spend = receipt.total_amount_usd if receipt.total_amount_usd is not None else _total(items)
+    else:
+        is_meal = declared_as_meal and any(item.category in ("food_beverage", "alcohol") for item in items)
+        spend = _total([item for item in items if item.category in tables.meal_spend_categories])
+    return is_meal, spend, spend / (_attendees(receipt) or 1)
+
+
+def meal_basics(case: Case, policy: Policy) -> tuple[bool, Decimal, Decimal]:
+    """(is a meal receipt, meal spend in USD, meal spend per person) for any case."""
+    return _meal_basics(case.receipt, usable_items(case, policy)[0], policy.tables)
+
+
+def _meal_day(receipt, per_person, entity, euro_rate, related, related_items, policy: Policy) -> MealDay:
+    """Per day: the per-person amounts of all of one employee's meal receipts on the same
+    calendar date, added together. The entity decides which rule and cap govern."""
+    params, tables = policy.params, policy.tables
+    day = [(receipt, per_person)]
+    if receipt.transaction_datetime is not None:
+        for other in related:
+            o = other.receipt
+            same_day = (
+                o.employee_id == receipt.employee_id
+                and o.transaction_datetime is not None
+                and o.transaction_datetime.date() == receipt.transaction_datetime.date()
+            )
+            if same_day:
+                other_is_meal, _, other_per_person = _meal_basics(o, related_items[o.receipt_id], tables)
+                if other_is_meal:
+                    day.append((o, other_per_person))
+
+    if entity == "APAC":
+        rule_id, cap = "REG-02", params.reg02_cap_usd
+    elif entity == "EMEA":
+        # EUR 70 converted at the euro rate on the transaction date; unknown without that rate.
+        rule_id, cap = "REG-03", (params.reg03_cap_eur * euro_rate if euro_rate is not None else None)
+    else:
+        # Domestic or international only chooses the cap; on a day that mixes the two, the higher applies.
+        rule_id = "MEAL-01"
+        international = [_is_international(r, tables) for r, _ in day]
+        if any(flag is True for flag in international):
+            cap = params.meal_cap_international_usd
+        elif any(flag is None for flag in international):
+            cap = None
+        else:
+            cap = params.meal_cap_domestic_usd
+    return MealDay(
+        rule_id=rule_id,
+        cap_usd=cap,
+        per_person_usd=sum((amount for _, amount in day), Decimal("0")),
+        receipt_ids=tuple(sorted(r.receipt_id for r, _ in day)),
+    )
+
+
+def _alcohol_regime(receipt, items, entity, on_premise, attendees, policy: Policy) -> AlcoholRegime | None:
+    """The alcohol decision table, checked in this order:
+
+    1. APAC employee: REG-01 replaces ALC-01, ALC-02 and ALC-03.
+    2. A merchant that is not a restaurant, bar or hotel: retail, governed by ALC-03 alone.
+       (MCC-03: a bar is on-premise and never retail.)
+    3. Client Entertainment with the minimum attendee count recorded: ALC-01 permits the
+       alcohol, and ALC-02 checks the per-attendee cap.
+    4. Anything else on-premise: ALC-01.
+    """
+    if not any(item.category == "alcohol" for item in items):
+        return None
+    if entity == "APAC":
+        return "REG-01"
+    if not on_premise:
+        return "ALC-03"
+    permitted_type = receipt.submitted_expense_type in policy.tables.alc01_permitted_types
+    if permitted_type and attendees is not None and attendees >= policy.params.alc01_min_attendees:
+        return "ALC-02"
+    return "ALC-01"
 
 
 def _total(items: Sequence[EngineItem]) -> Decimal:

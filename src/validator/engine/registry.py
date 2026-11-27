@@ -19,9 +19,7 @@ _REGISTRY: dict[str, RuleFn] = {}
 # tolerates exactly these, and nothing else may be missing.
 NOT_YET_IMPLEMENTED = frozenset(
     {
-        "MEAL-01", "MEAL-02", "ALC-01", "ALC-02", "ALC-03",
         "GIFT-01", "GIFT-03", "GIFT-04",
-        "REG-01", "REG-02", "REG-03", "REG-04",
         "TIME-01", "TIME-02", "TIME-03", "TIME-04",
     }
 )  # fmt: skip

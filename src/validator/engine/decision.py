@@ -34,6 +34,11 @@ def line_order(line_id: str) -> tuple:
     return tuple(int(part) if part.isdigit() else part for part in re.split(r"(\d+)", line_id))
 
 
+def usd(amount) -> str:
+    """An amount in USD to the cent, for a decision's sentence."""
+    return f"${amount:.2f}"
+
+
 # A rule function leaves rule_id empty; the engine stamps it, with the catalogue severity.
 
 

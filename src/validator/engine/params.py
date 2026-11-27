@@ -42,6 +42,7 @@ class Tables(BaseModel):
     categories: dict[str, bool]  # the 21 categories -> restricted
     mcc_risk: dict[str, Literal["high", "medium", "low"]]  # an unlisted MCC is low
     on_premise_mccs: frozenset[str]
+    alc01_permitted_types: tuple[str, ...]
     meal_types: tuple[str, ...]
     meal_spend_categories: tuple[str, ...]
     time02_types: tuple[str, ...]

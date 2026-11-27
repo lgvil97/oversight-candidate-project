@@ -1,0 +1,27 @@
+# Model access for the validator. src/validator/llm.py is the only code that reads this file
+# and the only code that can reach a model.
+
+base_url: https://openrouter.ai/api/v1
+default_model: anthropic/claude-haiku-5.5
+
+# Total spend allowed for this project, enforced before every call against the ledger total
+# plus the worst-case cost of the call. A refused call is an error; there is no fallback.
+budget_usd: "5.00"
+# A lower cap for one run (one process), so a loop cannot drain the budget.
+run_cap_usd: "0.50"
+
+# What the OpenRouter key had already used before this project made its first call.
+# `python -m validator spend --remote` compares the ledger with the key's usage since then.
+usage_baseline_usd: "5.669770345"
+
+cache_dir: cache/llm
+ledger_path: outputs/spend_ledger.jsonl
+
+# The allowlist. A model that is not listed here is refused. Prices are USD per million tokens,
+# as listed by OpenRouter on 2026-11-27, and are used for the worst-case check before a call
+# (the cost recorded after a call is the one OpenRouter reports).
+models:
+  anthropic/claude-haiku-5.5:
+    input_per_mtok: "0.10"
+    output_per_mtok: "0.50"
+    accepts_temperature: false   # the model has no temperature setting; none is ever sent

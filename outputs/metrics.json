@@ -1,0 +1,2409 @@
+{
+  "scope": {
+    "receipts_in_scope": 28,
+    "receipts_excluded": [
+      "RCP-020",
+      "RCP-021",
+      "RCP-029",
+      "RCP-030"
+    ],
+    "note": "The four excluded receipts are the timing cases, reported separately."
+  },
+  "model": "anthropic/claude-haiku-5.5",
+  "prompt_version": "v1",
+  "policy_version": "d9e20e7975603e6920b0a78a2b65901902a2d8913bdb7fc8dd73901730c2d7b2",
+  "results_sha256": "81ee8b5c17ef32ec75e2c67f01c310be6bd7fd11e8cc33c3e927d87f58101167",
+  "configurations": {
+    "keyword_only": {
+      "n_receipts": 28,
+      "n_items": 65,
+      "macro_f1": 0.2860902255639098,
+      "restricted_f1": 0.5806451612903225,
+      "categories_correct": 10,
+      "confusion": {
+        "flag": {
+          "flag": 7,
+          "review": 0,
+          "pass": 9
+        },
+        "review": {
+          "flag": 0,
+          "review": 0,
+          "pass": 3
+        },
+        "pass": {
+          "flag": 1,
+          "review": 0,
+          "pass": 8
+        }
+      },
+      "dispositions_correct": 15,
+      "false_positives": {
+        "count": 1,
+        "of": 9
+      },
+      "missed_violations": {
+        "count": 9,
+        "of": 16
+      },
+      "exceptions": {
+        "expected": 26,
+        "raised": 0,
+        "matched": 0
+      },
+      "evidence_exactness": null,
+      "retrieval_recall": null,
+      "per_rule": {
+        "ALC-01": {
+          "expected": 2,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "ALC-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "ALC-03": {
+          "expected": 2,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "DOC-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "DOC-03": {
+          "expected": 3,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "GIFT-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "GIFT-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "GIFT-04": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "HOUSE-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LAUNDRY-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "MCC-01": {
+          "expected": 3,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "MCC-02": {
+          "expected": 7,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "MEAL-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "PERS-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "PERS-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "PERS-03": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REG-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "TECH-01": {
+          "expected": 2,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "TECH-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "TECH-04": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "calibration": [
+        {
+          "bucket": "below 0.5",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.5 to 0.7",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.7 to 0.9",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.9 and above",
+          "n": 65,
+          "n_correct": 10
+        }
+      ],
+      "mismatches": [
+        {
+          "receipt_id": "RCP-001",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-001-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L4",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-002",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-002-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-002-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-002-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-003",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-003-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-003-L2",
+              "expected": "office_supplies",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-003-L3",
+              "expected": "office_supplies",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-004",
+          "expected_disposition": "pass",
+          "disposition": "flag",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-004-L1",
+              "expected": "food_beverage",
+              "got": "alcohol"
+            },
+            {
+              "line_id": "RCP-004-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-004-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-004-L4",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-005",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-005-L1",
+              "expected": "lodging",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-005-L2",
+              "expected": "lodging",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-005-L3",
+              "expected": "ground_transport",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-006",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-006-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-007",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-007-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-007-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-007-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-008",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-008-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-008-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-008-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-009",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-009-L1",
+              "expected": "laundry_service",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-010",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-010-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-010-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-010-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-011",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-03",
+            "MCC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-011-L1",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-011-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-012",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "DOC-03",
+            "TECH-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": []
+        },
+        {
+          "receipt_id": "RCP-013",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "GIFT-02"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": []
+        },
+        {
+          "receipt_id": "RCP-014",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "ALC-03",
+            "DOC-03",
+            "HOUSE-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-014-L1",
+              "expected": "household_goods",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-014-L3",
+              "expected": "household_goods",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-015",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-02",
+            "MEAL-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-015-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-015-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-015-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-016",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "REG-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-016-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-016-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-017",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "DOC-03",
+            "MCC-01",
+            "PERS-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-017-L2",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-018",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "GIFT-01",
+            "MCC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": []
+        },
+        {
+          "receipt_id": "RCP-019",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "TECH-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-019-L1",
+              "expected": "personal_electronics",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-019-L2",
+              "expected": "personal_electronics",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-022",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "GIFT-04"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-022-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-023",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "DOC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": []
+        },
+        {
+          "receipt_id": "RCP-024",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "PERS-03"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-024-L1",
+              "expected": "tobacco",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-024-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-024-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-025",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-025-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-025-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-025-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-026",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "TECH-02"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-026-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-026-L2",
+              "expected": "computer_accessory",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-027",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "PERS-02"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-027-L1",
+              "expected": "clothing",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-027-L2",
+              "expected": "clothing",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-028",
+          "expected_disposition": "review",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [
+            "MCC-02"
+          ],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-028-L1",
+              "expected": "health_otc",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-028-L2",
+              "expected": "health_otc",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-031",
+          "expected_disposition": "review",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "LAUNDRY-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-031-L1",
+              "expected": "laundry_service",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-032",
+          "expected_disposition": "review",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "TECH-04"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-032-L1",
+              "expected": "software_subscription",
+              "got": "other"
+            }
+          ]
+        }
+      ]
+    },
+    "keyword_engine": {
+      "n_receipts": 28,
+      "n_items": 65,
+      "macro_f1": 0.2860902255639098,
+      "restricted_f1": 0.5806451612903225,
+      "categories_correct": 10,
+      "confusion": {
+        "flag": {
+          "flag": 9,
+          "review": 3,
+          "pass": 4
+        },
+        "review": {
+          "flag": 0,
+          "review": 1,
+          "pass": 2
+        },
+        "pass": {
+          "flag": 1,
+          "review": 0,
+          "pass": 8
+        }
+      },
+      "dispositions_correct": 18,
+      "false_positives": {
+        "count": 1,
+        "of": 9
+      },
+      "missed_violations": {
+        "count": 7,
+        "of": 16
+      },
+      "exceptions": {
+        "expected": 26,
+        "raised": 16,
+        "matched": 14
+      },
+      "evidence_exactness": 0.9285714285714286,
+      "retrieval_recall": 0.5769230769230769,
+      "per_rule": {
+        "ALC-01": {
+          "expected": 2,
+          "raised": 1,
+          "matched": 0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "ALC-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "ALC-03": {
+          "expected": 2,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 0.5
+        },
+        "DOC-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "DOC-03": {
+          "expected": 3,
+          "raised": 4,
+          "matched": 3,
+          "precision": 0.75,
+          "recall": 1.0
+        },
+        "GIFT-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-04": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "HOUSE-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "LAUNDRY-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "MCC-01": {
+          "expected": 3,
+          "raised": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MCC-02": {
+          "expected": 7,
+          "raised": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MEAL-01": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "PERS-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "PERS-03": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REG-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-01": {
+          "expected": 2,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 0.5
+        },
+        "TECH-02": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "TECH-04": {
+          "expected": 1,
+          "raised": 0,
+          "matched": 0,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "calibration": [
+        {
+          "bucket": "below 0.5",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.5 to 0.7",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.7 to 0.9",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.9 and above",
+          "n": 65,
+          "n_correct": 10
+        }
+      ],
+      "mismatches": [
+        {
+          "receipt_id": "RCP-001",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-001-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-001-L4",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-002",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-002-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-002-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-002-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-003",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-003-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-003-L2",
+              "expected": "office_supplies",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-003-L3",
+              "expected": "office_supplies",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-004",
+          "expected_disposition": "pass",
+          "disposition": "flag",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [
+            "ALC-01"
+          ],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-004-L1",
+              "expected": "food_beverage",
+              "got": "alcohol"
+            },
+            {
+              "line_id": "RCP-004-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-004-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-004-L4",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-005",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-005-L1",
+              "expected": "lodging",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-005-L2",
+              "expected": "lodging",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-005-L3",
+              "expected": "ground_transport",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-006",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-006-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-007",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-007-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-007-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-007-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-008",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-008-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-008-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-008-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-009",
+          "expected_disposition": "pass",
+          "disposition": "pass",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-009-L1",
+              "expected": "laundry_service",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-010",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-010-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-010-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-010-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-011",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "ALC-03"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-011-L1",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-011-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-014",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [
+            "HOUSE-01"
+          ],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-014-L1",
+              "expected": "household_goods",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-014-L3",
+              "expected": "household_goods",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-015",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-02",
+            "MEAL-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-015-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-015-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-015-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-016",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-016-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-016-L3",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-017",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-017-L2",
+              "expected": "service_fee",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-019",
+          "expected_disposition": "flag",
+          "disposition": "review",
+          "missing_exceptions": [
+            "TECH-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-019-L1",
+              "expected": "personal_electronics",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-019-L2",
+              "expected": "personal_electronics",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-022",
+          "expected_disposition": "flag",
+          "disposition": "flag",
+          "missing_exceptions": [
+            "GIFT-04"
+          ],
+          "unexpected_exceptions": [
+            "DOC-03"
+          ],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-022-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-024",
+          "expected_disposition": "flag",
+          "disposition": "review",
+          "missing_exceptions": [
+            "PERS-03"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-024-L1",
+              "expected": "tobacco",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-024-L2",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-024-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-025",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "ALC-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-025-L1",
+              "expected": "food_beverage",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-025-L2",
+              "expected": "alcohol",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-025-L3",
+              "expected": "food_beverage",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-026",
+          "expected_disposition": "flag",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "TECH-02"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-026-L1",
+              "expected": "computer_accessory",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-026-L2",
+              "expected": "computer_accessory",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-027",
+          "expected_disposition": "flag",
+          "disposition": "review",
+          "missing_exceptions": [
+            "PERS-02"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-027-L1",
+              "expected": "clothing",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-027-L2",
+              "expected": "clothing",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-028",
+          "expected_disposition": "review",
+          "disposition": "review",
+          "missing_exceptions": [],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-028-L1",
+              "expected": "health_otc",
+              "got": "other"
+            },
+            {
+              "line_id": "RCP-028-L2",
+              "expected": "health_otc",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-031",
+          "expected_disposition": "review",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "LAUNDRY-01"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-031-L1",
+              "expected": "laundry_service",
+              "got": "other"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-032",
+          "expected_disposition": "review",
+          "disposition": "pass",
+          "missing_exceptions": [
+            "TECH-04"
+          ],
+          "unexpected_exceptions": [],
+          "wrong_lines": [],
+          "missing_signals": [],
+          "unexpected_signals": [],
+          "wrong_categories": [
+            {
+              "line_id": "RCP-032-L1",
+              "expected": "software_subscription",
+              "got": "other"
+            }
+          ]
+        }
+      ]
+    },
+    "model_engine": {
+      "n_receipts": 28,
+      "n_items": 65,
+      "macro_f1": 1.0,
+      "restricted_f1": 1.0,
+      "categories_correct": 65,
+      "confusion": {
+        "flag": {
+          "flag": 16,
+          "review": 0,
+          "pass": 0
+        },
+        "review": {
+          "flag": 0,
+          "review": 3,
+          "pass": 0
+        },
+        "pass": {
+          "flag": 0,
+          "review": 0,
+          "pass": 9
+        }
+      },
+      "dispositions_correct": 28,
+      "false_positives": {
+        "count": 0,
+        "of": 9
+      },
+      "missed_violations": {
+        "count": 0,
+        "of": 16
+      },
+      "exceptions": {
+        "expected": 26,
+        "raised": 26,
+        "matched": 26
+      },
+      "evidence_exactness": 1.0,
+      "retrieval_recall": 1.0,
+      "per_rule": {
+        "ALC-01": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ALC-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ALC-03": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "DOC-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "DOC-03": {
+          "expected": 3,
+          "raised": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-04": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "HOUSE-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "LAUNDRY-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MCC-01": {
+          "expected": 3,
+          "raised": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MCC-02": {
+          "expected": 7,
+          "raised": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MEAL-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-03": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "REG-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-01": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-04": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "calibration": [
+        {
+          "bucket": "below 0.5",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.5 to 0.7",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.7 to 0.9",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.9 and above",
+          "n": 65,
+          "n_correct": 65
+        }
+      ],
+      "mismatches": []
+    },
+    "gold_engine": {
+      "n_receipts": 28,
+      "n_items": 65,
+      "macro_f1": 1.0,
+      "restricted_f1": 1.0,
+      "categories_correct": 65,
+      "confusion": {
+        "flag": {
+          "flag": 16,
+          "review": 0,
+          "pass": 0
+        },
+        "review": {
+          "flag": 0,
+          "review": 3,
+          "pass": 0
+        },
+        "pass": {
+          "flag": 0,
+          "review": 0,
+          "pass": 9
+        }
+      },
+      "dispositions_correct": 28,
+      "false_positives": {
+        "count": 0,
+        "of": 9
+      },
+      "missed_violations": {
+        "count": 0,
+        "of": 16
+      },
+      "exceptions": {
+        "expected": 26,
+        "raised": 26,
+        "matched": 26
+      },
+      "evidence_exactness": 1.0,
+      "retrieval_recall": 1.0,
+      "per_rule": {
+        "ALC-01": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ALC-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ALC-03": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "DOC-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "DOC-03": {
+          "expected": 3,
+          "raised": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "GIFT-04": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "HOUSE-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "LAUNDRY-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MCC-01": {
+          "expected": 3,
+          "raised": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MCC-02": {
+          "expected": 7,
+          "raised": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "MEAL-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "PERS-03": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "REG-01": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-01": {
+          "expected": 2,
+          "raised": 2,
+          "matched": 2,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-02": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "TECH-04": {
+          "expected": 1,
+          "raised": 1,
+          "matched": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "calibration": [
+        {
+          "bucket": "below 0.5",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.5 to 0.7",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.7 to 0.9",
+          "n": 0,
+          "n_correct": 0
+        },
+        {
+          "bucket": "0.9 and above",
+          "n": 65,
+          "n_correct": 65
+        }
+      ],
+      "mismatches": []
+    }
+  },
+  "model_engine_all_32": {
+    "n_receipts": 32,
+    "n_items": 79,
+    "macro_f1": 1.0,
+    "restricted_f1": 1.0,
+    "categories_correct": 79,
+    "confusion": {
+      "flag": {
+        "flag": 18,
+        "review": 0,
+        "pass": 0
+      },
+      "review": {
+        "flag": 0,
+        "review": 5,
+        "pass": 0
+      },
+      "pass": {
+        "flag": 0,
+        "review": 0,
+        "pass": 9
+      }
+    },
+    "dispositions_correct": 32,
+    "false_positives": {
+      "count": 0,
+      "of": 9
+    },
+    "missed_violations": {
+      "count": 0,
+      "of": 18
+    },
+    "exceptions": {
+      "expected": 28,
+      "raised": 28,
+      "matched": 28
+    },
+    "evidence_exactness": 1.0,
+    "retrieval_recall": 1.0,
+    "per_rule": {
+      "ALC-01": {
+        "expected": 2,
+        "raised": 2,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "ALC-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "ALC-03": {
+        "expected": 2,
+        "raised": 2,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "DOC-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "DOC-03": {
+        "expected": 3,
+        "raised": 3,
+        "matched": 3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "GIFT-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "GIFT-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "GIFT-04": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "HOUSE-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "LAUNDRY-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "MCC-01": {
+        "expected": 3,
+        "raised": 3,
+        "matched": 3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "MCC-02": {
+        "expected": 7,
+        "raised": 7,
+        "matched": 7,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "MEAL-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "PERS-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "PERS-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "PERS-03": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "REG-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TECH-01": {
+        "expected": 2,
+        "raised": 2,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TECH-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TECH-04": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TIME-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TIME-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TIME-03": {
+        "expected": 2,
+        "raised": 2,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "calibration": [
+      {
+        "bucket": "below 0.5",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.5 to 0.7",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.7 to 0.9",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.9 and above",
+        "n": 79,
+        "n_correct": 79
+      }
+    ],
+    "mismatches": []
+  },
+  "model_engine_timing_4": {
+    "n_receipts": 4,
+    "n_items": 14,
+    "macro_f1": 1.0,
+    "restricted_f1": 1.0,
+    "categories_correct": 14,
+    "confusion": {
+      "flag": {
+        "flag": 2,
+        "review": 0,
+        "pass": 0
+      },
+      "review": {
+        "flag": 0,
+        "review": 2,
+        "pass": 0
+      },
+      "pass": {
+        "flag": 0,
+        "review": 0,
+        "pass": 0
+      }
+    },
+    "dispositions_correct": 4,
+    "false_positives": {
+      "count": 0,
+      "of": 0
+    },
+    "missed_violations": {
+      "count": 0,
+      "of": 2
+    },
+    "exceptions": {
+      "expected": 2,
+      "raised": 2,
+      "matched": 2
+    },
+    "evidence_exactness": 1.0,
+    "retrieval_recall": 1.0,
+    "per_rule": {
+      "TIME-01": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TIME-02": {
+        "expected": 1,
+        "raised": 1,
+        "matched": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "TIME-03": {
+        "expected": 2,
+        "raised": 2,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "calibration": [
+      {
+        "bucket": "below 0.5",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.5 to 0.7",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.7 to 0.9",
+        "n": 0,
+        "n_correct": 0
+      },
+      {
+        "bucket": "0.9 and above",
+        "n": 14,
+        "n_correct": 14
+      }
+    ],
+    "mismatches": []
+  }
+}

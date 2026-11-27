@@ -3,7 +3,7 @@ and small helpers for reading an engine result."""
 
 from decimal import Decimal
 
-from evaluation.gold import Gold
+from evaluation.gold import gold_cases  # noqa: F401  (re-exported for the tests)
 from validator.engine.decision import Decision, Outcome
 from validator.engine.engine import EngineResult
 from validator.engine.facts import Case
@@ -92,27 +92,6 @@ def make_case(lines: list[dict], **receipt_overrides) -> Case:
         }
     )
     return Case(receipt=receipt, items=tuple(classified))
-
-
-def gold_cases(receipts: list[Receipt], gold: dict[str, Gold], recipients: dict[str, dict]) -> list[Case]:
-    """Every receipt with the correct categories at confidence 1, as a perfect classifier
-    would return them. ``recipients`` maps a line ID to the recipient read from its text."""
-    cases = []
-    for receipt in receipts:
-        answer = gold[receipt.receipt_id]
-        items = tuple(
-            ClassifiedItem(
-                line_id=line.line_id,
-                category=answer.categories[line.line_id],
-                restricted=answer.restricted[line.line_id],
-                confidence=Decimal("1"),
-                description_en=line.description_raw,
-                recipient=Recipient(**recipients[line.line_id]) if line.line_id in recipients else None,
-            )
-            for line in receipt.line_items
-        )
-        cases.append(Case(receipt=receipt, items=items))
-    return cases
 
 
 def decision(result: EngineResult, rule_id: str) -> Decision:

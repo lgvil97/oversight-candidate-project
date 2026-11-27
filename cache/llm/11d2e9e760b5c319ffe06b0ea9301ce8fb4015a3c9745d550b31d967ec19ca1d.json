@@ -1,0 +1,38 @@
+{
+  "key": "11d2e9e760b5c319ffe06b0ea9301ce8fb4015a3c9745d550b31d967ec19ca1d",
+  "purpose": "connectivity-check",
+  "request": {
+    "max_tokens": 50,
+    "messages": [
+      {
+        "content": "Reply with ok set to true.",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "check-v1",
+    "repetition": 0,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0000251",
+    "data": {
+      "ok": true
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Azure",
+    "tokens_in": 206,
+    "tokens_out": 9
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "key": "36a31bbdc3768ba6612b8a0d5e60fdb843b463e5325294c587e46dc5e1110964",
+  "purpose": "translator",
+  "request": {
+    "max_tokens": 440,
+    "messages": [
+      {
+        "content": "You translate line items from expense receipts into English for an audit team.\n\nEach line has a `line_id`, its `language` code and its `text` as printed on the receipt. Return the same `line_id` with `text_en`: a plain, literal English translation of the text.\n\n- Translate what is written. Do not explain it, classify it or add anything to it.\n- Keep brand names, product names, quantities, sizes and numbers exactly as printed.\n- If a word is a proper name, or you cannot translate it, keep it as it is.\n\nReturn one entry for every line you were given.",
+        "role": "system"
+      },
+      {
+        "content": "{\n  \"lines\": [\n    {\n      \"line_id\": \"RCP-025-L1\",\n      \"language\": \"de\",\n      \"text\": \"Schweinebraten mit Knoedel\"\n    },\n    {\n      \"line_id\": \"RCP-025-L2\",\n      \"language\": \"de\",\n      \"text\": \"Weisswein 0,2l\"\n    },\n    {\n      \"line_id\": \"RCP-025-L3\",\n      \"language\": \"de\",\n      \"text\": \"Mineralwasser 0,5l\"\n    }\n  ]\n}",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "v1",
+    "repetition": 0,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "line_id": {
+                "type": "string"
+              },
+              "text_en": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line_id",
+              "text_en"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0001169",
+    "data": {
+      "lines": [
+        {
+          "line_id": "RCP-025-L1",
+          "text_en": "Roast pork with dumpling"
+        },
+        {
+          "line_id": "RCP-025-L2",
+          "text_en": "White wine 0.2l"
+        },
+        {
+          "line_id": "RCP-025-L3",
+          "text_en": "Mineral water 0.5l"
+        }
+      ]
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Azure",
+    "tokens_in": 634,
+    "tokens_out": 107
+  }
+}

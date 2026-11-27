@@ -20,11 +20,10 @@ def gift(usd, recipient=None, cat="gift"):
 
 
 def test_recipient_fixture_quotes_are_in_the_line_text(receipts):
-    # The fixture is read by hand from the line text; each quote must really be there.
-    import json
-    from pathlib import Path
+    # The recipients are read by hand from the line text; each quote must really be there.
+    from evaluation.gold import load_recipients
 
-    fixture = json.loads((Path(__file__).parent.parent / "fixtures" / "recipients.json").read_text())
+    fixture = load_recipients()
     lines = {line.line_id: line.description_raw for r in receipts for line in r.line_items}
     assert set(fixture) == {"RCP-018-L1", "RCP-022-L1", "RCP-022-L2"}
     for line_id, recipient in fixture.items():

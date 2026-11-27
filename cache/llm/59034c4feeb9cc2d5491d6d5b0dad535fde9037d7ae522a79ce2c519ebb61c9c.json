@@ -1,0 +1,71 @@
+{
+  "key": "59034c4feeb9cc2d5491d6d5b0dad535fde9037d7ae522a79ce2c519ebb61c9c",
+  "purpose": "translator",
+  "request": {
+    "max_tokens": 440,
+    "messages": [
+      {
+        "content": "You translate line items from expense receipts into English for an audit team.\n\nEach line has a `line_id`, its `language` code and its `text` as printed on the receipt. Return the same `line_id` with `text_en`: a plain, literal English translation of the text.\n\n- Translate what is written. Do not explain it, classify it or add anything to it.\n- Keep brand names, product names, quantities, sizes and numbers exactly as printed.\n- If a word is a proper name, or you cannot translate it, keep it as it is.\n\nReturn one entry for every line you were given.",
+        "role": "system"
+      },
+      {
+        "content": "{\n  \"lines\": [\n    {\n      \"line_id\": \"RCP-008-L1\",\n      \"language\": \"fr\",\n      \"text\": \"Salade nicoise\"\n    },\n    {\n      \"line_id\": \"RCP-008-L2\",\n      \"language\": \"fr\",\n      \"text\": \"Eau minerale 50cl\"\n    },\n    {\n      \"line_id\": \"RCP-008-L3\",\n      \"language\": \"fr\",\n      \"text\": \"Cafe expresso\"\n    }\n  ]\n}",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "v1",
+    "repetition": 0,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "line_id": {
+                "type": "string"
+              },
+              "text_en": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line_id",
+              "text_en"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0001135",
+    "data": {
+      "lines": [
+        {
+          "line_id": "RCP-008-L1",
+          "text_en": "Nicoise salad"
+        },
+        {
+          "line_id": "RCP-008-L2",
+          "text_en": "Mineral water 50cl"
+        },
+        {
+          "line_id": "RCP-008-L3",
+          "text_en": "Espresso coffee"
+        }
+      ]
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Azure",
+    "tokens_in": 625,
+    "tokens_out": 102
+  }
+}

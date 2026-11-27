@@ -32,3 +32,5 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The scan result is in the job log; no report artifact is stored.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"

@@ -15,14 +15,6 @@ RuleFn = Callable[[Receipt, "Facts", Params], Decision]
 
 _REGISTRY: dict[str, RuleFn] = {}
 
-# Exception and signal rules that have no implementation yet. The implementation check
-# tolerates exactly these, and nothing else may be missing.
-NOT_YET_IMPLEMENTED = frozenset(
-    {
-        "TIME-01", "TIME-02", "TIME-03", "TIME-04",
-    }
-)  # fmt: skip
-
 
 def rule(rule_id: str) -> Callable[[RuleFn], RuleFn]:
     """Register a function as the implementation of ``rule_id``."""
@@ -49,5 +41,5 @@ def implementations(policy: Policy) -> dict[str, RuleFn]:
         if rule_id in found:
             raise PolicyError(f"{rule_id}: implemented both as a function and as a category-ban row")
         found[rule_id] = make_category_ban(rule_id, category)
-    check_implementations(policy, set(found), pending=NOT_YET_IMPLEMENTED)
+    check_implementations(policy, set(found))
     return found

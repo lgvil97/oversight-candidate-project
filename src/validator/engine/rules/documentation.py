@@ -1,6 +1,6 @@
 """Receipt documentation rules (receipt-documentation-requirements.md). All cite no line items."""
 
-from validator.engine.decision import Decision, not_applicable, satisfied, undetermined, violated
+from validator.engine.decision import Decision, not_applicable, satisfied, undetermined, usd, violated
 from validator.engine.registry import rule
 
 
@@ -12,8 +12,12 @@ def doc_01(receipt, facts, p) -> Decision:
     if receipt.total_amount_usd is None:
         return undetermined("the receipt is not itemized and shows no total in USD to compare")
     if receipt.total_amount_usd > p.doc01_itemization_usd:
-        return violated((), f"not itemized, and its total ${receipt.total_amount_usd} is above the threshold")
-    return satisfied(f"not itemized, but its total ${receipt.total_amount_usd} is within the threshold")
+        return violated(
+            (), f"not itemized, and its total {usd(receipt.total_amount_usd)} is above the threshold"
+        )
+    if facts.split is not None and "DOC-01" in facts.split.replaces:
+        return not_applicable("TIME-03 reports the split around the itemization threshold")
+    return satisfied(f"not itemized, but its total {usd(receipt.total_amount_usd)} is within the threshold")
 
 
 @rule("DOC-02")

@@ -16,6 +16,9 @@ def meal_cap(rule_id: str, receipt, facts) -> Decision:
     day = facts.meal_day
     if day.rule_id != rule_id:
         return not_applicable(f"{day.rule_id} governs the meal cap for {facts.entity} employees")
+    if facts.split is not None and "MEAL" in facts.split.replaces:
+        # TIME-03 replaces the threshold rule being split around: report the split, not the breach.
+        return not_applicable("TIME-03 reports the split around the meal cap")
     if day.cap_usd is None:
         if rule_id == "REG-03":
             return undetermined("the cap is in euro and the receipt carries no euro rate for its date")

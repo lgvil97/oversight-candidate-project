@@ -215,16 +215,13 @@ def _check_tables(tables: Tables, rules: dict[str, RuleSpec]) -> None:
             raise PolicyError(f"tables.category_bans: {rule_id} is not a line-scope exception rule")
 
 
-def check_implementations(
-    policy: Policy, implemented: set[str], pending: frozenset[str] = frozenset()
-) -> None:
+def check_implementations(policy: Policy, implemented: set[str]) -> None:
     """Every exception and signal rule has an implementation; a mechanic has none.
 
-    (The registry guarantees there is never more than one.) ``pending`` names rules that are
-    allowed to be missing.
+    The registry guarantees there is never more than one.
     """
     raising = {rule_id for rule_id, spec in policy.rules.items() if spec.kind != "mechanic"}
-    missing = sorted(raising - implemented - pending)
+    missing = sorted(raising - implemented)
     if missing:
         raise PolicyError(f"rules with no implementation: {', '.join(missing)}")
     unexpected = sorted(implemented - raising)
@@ -232,9 +229,6 @@ def check_implementations(
         raise PolicyError(
             f"implementations for rules that raise nothing or do not exist: {', '.join(unexpected)}"
         )
-    stale = sorted(pending & implemented)
-    if stale:
-        raise PolicyError(f"rules listed as not yet implemented that are implemented: {', '.join(stale)}")
 
 
 def _version(config_path: Path, docs_dir: Path) -> str:

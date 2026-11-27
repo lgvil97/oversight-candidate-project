@@ -13,5 +13,6 @@ from validator.engine.rules import (  # noqa: F401
     personal,
     regional,
     technology,
+    timing,
     uncertainty,
 )

@@ -66,6 +66,15 @@ class Gifts:
     unnamed: tuple[EngineItem, ...]  # GIFT-01, each line on its own
 
 
+@dataclass(frozen=True)
+class Split:
+    """A split transaction (TIME-03): receipts by one employee at one merchant on one date,
+    each at or below a threshold and together above it."""
+
+    replaces: tuple[str, ...]  # the thresholds split around: "DOC-01", "MEAL" (the meal cap), "GIFT-01"
+    receipt_ids: tuple[str, ...]  # the receipts that take part
+
+
 # The rule that governs the alcohol on a receipt. Exactly one applies.
 AlcoholRegime = Literal["REG-01", "ALC-03", "ALC-02", "ALC-01"]
 
@@ -93,6 +102,7 @@ class Facts:
     eur_usd_rate: Decimal | None  # the receipt's own rate when paid in euro, else the supplied rate
     official_lines: tuple[EngineItem, ...]  # everything provided to a government official (GIFT-04)
     gifts: "Gifts"  # the remaining gift lines, each in exactly one group
+    split: "Split | None"  # set when the receipt is part of a split transaction (TIME-03)
 
 
 def related_cases(case: Case, all_cases: Sequence[Case]) -> tuple[Case, ...]:
@@ -182,6 +192,9 @@ def derive_facts(
     euro_rate = receipt.fx_rate_to_usd if receipt.currency == "EUR" else eur_usd_rate
 
     official_lines, gifts = _gifts(receipt, items, is_meal, tables)
+    meal_day = None
+    if is_meal:
+        meal_day = _meal_day(receipt, per_person, entity, euro_rate, related, related_items, policy)
 
     return Facts(
         items=items,
@@ -198,13 +211,12 @@ def derive_facts(
         is_meal_receipt=is_meal,
         meal_spend_usd=meal_spend,
         per_person_usd=per_person,
-        meal_day=_meal_day(receipt, per_person, entity, euro_rate, related, related_items, policy)
-        if is_meal
-        else None,
+        meal_day=meal_day,
         alcohol_regime=_alcohol_regime(receipt, items, entity, on_premise, attendees, policy),
         eur_usd_rate=euro_rate,
         official_lines=official_lines,
         gifts=gifts,
+        split=_split(receipt, items, gifts, meal_day, related, related_items, policy),
     )
 
 
@@ -333,6 +345,70 @@ def _gifts(receipt, items, is_meal_receipt: bool, tables: Tables) -> tuple[tuple
         unnamed=tuple(unnamed),
     )
     return official, gifts
+
+
+def _split(
+    receipt, items, gifts: Gifts, meal_day: MealDay | None, related, related_items, policy
+) -> Split | None:
+    """TIME-03. The group is every receipt by the same employee, at the same merchant (by name),
+    on the same calendar date. It is a split when each receipt is at or below a threshold and
+    together they are above it. Three thresholds are tested:
+
+    - the itemization threshold (DOC-01), when every receipt in the group is non-itemized;
+    - the employee's meal cap, per person, over the group's meal receipts;
+    - the gift cap, for one recipient's gifts across the group.
+    """
+    if receipt.merchant_name is None or receipt.transaction_datetime is None:
+        return None
+    params, tables = policy.params, policy.tables
+
+    def same_group(other: Receipt) -> bool:
+        return (
+            other.employee_id == receipt.employee_id
+            and other.merchant_name is not None
+            and other.merchant_name.strip().casefold() == receipt.merchant_name.strip().casefold()
+            and other.transaction_datetime is not None
+            and other.transaction_datetime.date() == receipt.transaction_datetime.date()
+        )
+
+    group = [(receipt, items)]
+    group += [(o.receipt, related_items[o.receipt.receipt_id]) for o in related if same_group(o.receipt)]
+    if len(group) < 2:
+        return None
+
+    def is_split(amounts: list[Decimal], threshold: Decimal) -> bool:
+        return len(amounts) >= 2 and all(a <= threshold for a in amounts) and sum(amounts) > threshold
+
+    replaces, members = [], set()
+
+    totals = [r.total_amount_usd for r, _ in group]
+    if (
+        all(not r.itemized for r, _ in group)
+        and None not in totals
+        and is_split(totals, params.doc01_itemization_usd)
+    ):
+        replaces.append("DOC-01")
+        members.update(r.receipt_id for r, _ in group)
+
+    if meal_day is not None and meal_day.cap_usd is not None:
+        meals = [(r, _meal_basics(r, its, tables)) for r, its in group]
+        meals = [(r, per_person) for r, (is_meal, _, per_person) in meals if is_meal]
+        if is_split([per_person for _, per_person in meals], meal_day.cap_usd):
+            replaces.append("MEAL")
+            members.update(r.receipt_id for r, _ in meals)
+
+    group_gifts = [(receipt, gifts)]
+    group_gifts += [(r, _gifts(r, its, _meal_basics(r, its, tables)[0], tables)[1]) for r, its in group[1:]]
+    for name in gifts.by_recipient:
+        with_recipient = [(r, _total(g.by_recipient[name])) for r, g in group_gifts if name in g.by_recipient]
+        if is_split([amount for _, amount in with_recipient], params.gift01_cap_usd):
+            if "GIFT-01" not in replaces:
+                replaces.append("GIFT-01")
+            members.update(r.receipt_id for r, _ in with_recipient)
+
+    if not replaces:
+        return None
+    return Split(replaces=tuple(replaces), receipt_ids=tuple(sorted(members)))
 
 
 def _alcohol_regime(receipt, items, entity, on_premise, attendees, policy: Policy) -> AlcoholRegime | None:

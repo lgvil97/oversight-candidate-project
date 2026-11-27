@@ -27,6 +27,8 @@ def gift_01(receipt, facts, p) -> Decision:
     }
     unnamed = [line for line in gifts.unnamed if line.amount_usd >= p.gift01_named_min_usd]
     if not over_cap and not unnamed:
+        if facts.split is not None and "GIFT-01" in facts.split.replaces:
+            return not_applicable("TIME-03 reports the split around the gift cap")
         return satisfied(
             "every recipient's gifts are within the cap, and no unnamed gift reaches the minimum"
         )

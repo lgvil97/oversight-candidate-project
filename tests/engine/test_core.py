@@ -8,6 +8,7 @@ from factories import decision, make_case, signal_ids, violations
 
 from validator.engine import engine as engine_module
 from validator.engine import registry
+from validator.engine.catalogue import PolicyError
 from validator.engine.decision import Outcome, violated
 from validator.engine.engine import EngineInvariantError, evaluate, evaluate_batch
 from validator.engine.facts import derive_facts, related_cases
@@ -147,18 +148,14 @@ def test_itemized_receipt_with_no_items_does_not_crash(policy):
 def test_every_rule_has_one_implementation(policy):
     implemented = set(implementations(policy))
     raising = {r for r, spec in policy.rules.items() if spec.kind in ("exception", "signal")}
-    assert implemented | registry.NOT_YET_IMPLEMENTED == raising
-    assert not implemented & registry.NOT_YET_IMPLEMENTED
-    assert {
-        "TECH-01",
-        "PERS-03",
-        "HOUSE-01",
-        "GIFT-02",
-        "ENT-02",
-        "MCC-01",
-        "MCC-02",
-        "EXC-03",
-    } <= implemented
+    assert len(raising) == 36
+    assert implemented == raising
+
+
+def test_a_rule_with_no_implementation_stops_the_engine(policy, monkeypatch):
+    monkeypatch.delitem(registry._REGISTRY, "TIME-03")
+    with pytest.raises(PolicyError, match="TIME-03"):
+        implementations(policy)
 
 
 def test_named_case_rcp_028(gold_case):

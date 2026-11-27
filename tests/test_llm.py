@@ -281,3 +281,23 @@ def test_spend_report_compares_the_ledger_with_the_key_usage(client, fake, tmp_p
     )
     assert report["remote_delta_usd"] == Decimal("0.000130000")
     assert report["difference_usd"] == Decimal("0.000007000")  # usage on the key that is not in the ledger
+
+
+def test_a_key_given_to_the_client_is_used_and_the_environment_is_not_read(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    client = LLMClient(write_config(tmp_path), api_key="sk-or-v1-GIVEN-DIRECTLY")
+    assert client._key() == "sk-or-v1-GIVEN-DIRECTLY"
+    with pytest.raises(MissingKey):
+        LLMClient(write_config(tmp_path))._key()
+
+
+def test_the_http_client_never_retries_by_itself(monkeypatch):
+    # A retry inside the HTTP client could be charged without a ledger line or a budget check.
+    import openai
+
+    from validator.llm import _openrouter_transport
+
+    seen = {}
+    monkeypatch.setattr(openai, "OpenAI", lambda **kwargs: seen.update(kwargs))
+    _openrouter_transport("https://openrouter.ai/api/v1", "sk-or-v1-NOT-A-REAL-KEY")
+    assert seen["max_retries"] == 0

@@ -78,6 +78,10 @@ def set_triggers(rule_id, triggers):
     return lambda cfg: cfg["rules"][rule_id].__setitem__("triggers", triggers)
 
 
+def set_param_value(name, value):
+    return lambda cfg: cfg["params"][name].__setitem__("value", value)
+
+
 def set_param_quote(name, quote):
     return lambda cfg: cfg["params"][name].__setitem__("quote", quote)
 
@@ -98,6 +102,11 @@ def _mutated_config(tmp_path: Path, mutation) -> Path:
         (set_quote("TECH-02", "up to $250 per item"), "TECH-02"),  # quote not in the document
         (set_severity("LAUNDRY-01", "high"), "LAUNDRY-01"),  # severity not bold in its paragraph
         (set_param_quote("gift01_cap_usd", "$60 per recipient"), "gift01_cap_usd"),
+        (
+            set_param_value("tech02_item_cap_usd", "2000"),
+            "tech02_item_cap_usd",
+        ),  # value not the number quoted
+        (set_param_value("tech02_item_cap_usd", "20"), "tech02_item_cap_usd"),
         (set_triggers("ALC-01", {"category": ["alcohol"]}), "ALC-01"),  # unknown trigger key
         (set_triggers("ALC-01", {"categories": ["booze"]}), "ALC-01"),  # category outside the 21
     ],

@@ -8,12 +8,13 @@ useDefault = true
 # repeats that hash. A 64-character hex string in a field called "key" or "cache_key" looks like
 # an API key to the generic rule. Only that exact text is allowed. Nothing is allowed by file
 # path, so a real key that reached the cache or the ledger is still reported.
-# The second entry is the placeholder a test sets as its key to prove the key is never written
-# to disk. It is not a key.
+# The second entry is the form of the placeholders the tests use as keys (upper-case words,
+# for example to prove a key is never written to disk). A real key is lower-case hex and
+# does not match.
 [allowlist]
-description = "SHA-256 cache keys written by the model client, and a test placeholder"
+description = "SHA-256 cache keys written by the model client, and test placeholders"
 regexTarget = "match"
 regexes = [
     '''(?:cache_)?key": "[0-9a-f]{64}"?$''',
-    '''sk-or-v1-SENTINEL-KEY''',
+    '''sk-or-v1-[A-Z][A-Z-]*\b''',
 ]

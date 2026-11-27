@@ -143,3 +143,26 @@ def test_bad_request_bodies_are_rejected_clearly(aws, body):
 def test_receipts_in_one_request_are_evaluated_together(aws):
     _, rows = call(aws, raw_receipts("RCP-020", "RCP-021"))
     assert all([e["rule_id"] for e in row["exceptions"]] == ["TIME-03"] for row in rows)
+
+
+def test_a_paid_run_gets_the_key_directly_and_never_through_the_environment(aws, monkeypatch):
+    import os
+
+    import handler
+
+    captured = {}
+
+    class Capturing(handler.LLMClient):
+        def __init__(self, *args, **kwargs):
+            captured.update(kwargs)
+            super().__init__(offline=True)  # still no paid call in a test
+
+    monkeypatch.setattr(handler, "LLMClient", Capturing)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    online = Settings(
+        policy_bucket="policy-bucket", key_secret="model-key", results_table="results", offline=False
+    )
+    response = handle({"body": json.dumps(raw_receipts("RCP-001"))}, settings=online, **aws)
+    assert response["statusCode"] == 200
+    assert captured["api_key"] == SECRET
+    assert "OPENROUTER_API_KEY" not in os.environ

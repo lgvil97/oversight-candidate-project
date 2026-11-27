@@ -21,7 +21,7 @@ The part that must be right is the policy engine. It is plain deterministic code
 
 **Non-goals**
 
-- A deployed service. The AWS design is a written page.
+- A service deployed to AWS. The AWS design is a written page; it is also run locally on the AWS Emulator (section 10).
 - Visual polish in the viewer.
 - A general rule language. See section 5.1.
 
@@ -41,6 +41,10 @@ The part that must be right is the policy engine. It is plain deterministic code
 - Temperature 0 where the model accepts it; the model ID is recorded in every result.
 
 ## 4. Architecture
+
+![The five-stage pipeline: loader, normaliser, classifier, retriever, engine, reporter, with the model client, cache, ledger, policy catalogue, evaluation and viewer](diagrams/pipeline.svg)
+
+The same flow in text:
 
 ```
 receipts.jsonl
@@ -136,7 +140,7 @@ Python holds only the logic. A rule function is bound to its catalogue entry by 
 def tech_02(receipt, facts, p) -> Decision:
     """Peripherals above $200 per item need a pre-approval."""
     over = [i for i in facts.items
-            if i.category == "computer_accessory" and i.unit_price_usd > p.tech02_item_cap]
+            if i.category == "computer_accessory" and i.unit_price_usd > p.tech02_item_cap_usd]
     if not over:
         return satisfied("no accessory above the per-item cap")
     if facts.approval_kind == "pre_approval":
@@ -150,13 +154,15 @@ def tech_02(receipt, facts, p) -> Decision:
 - every `exception` and `signal` rule has exactly one implementation (a function or a template row); mechanics have none;
 - every evidence quote is found in the text of its own rule (after stripping Markdown emphasis and collapsing whitespace);
 - for exception rules, the catalogue severity appears in bold in the rule's own paragraph;
-- every threshold's source quote is found in the text of the rule it comes from.
+- every threshold's source quote is found in the text of the rule it comes from, and where that sentence states a number, the configured value is that number.
 
 This is how a policy update is caught. If a document changes underneath the code, loading fails with the rule ID that no longer matches. Numbers change through the config, logic changes through reviewed code and tests.
 
 A hash of the policy documents and the config is stamped on every result as `policy_version`.
 
 ### 5.3 Three steps: facts, evaluate, dispose
+
+![The policy engine: a case, its related receipts and the policy config feed derive_facts; each rule returns one decision; the EXC-04 checks and the disposition follow. The alcohol decision table is shown as the worked example of precedence.](diagrams/engine.svg)
 
 ```
 1. Facts     Derived once per receipt, from the receipt, its related receipts and the config.
@@ -243,6 +249,7 @@ Where the policy text leaves room, the engine takes these readings. Each is stat
 13. **Domestic or international unknown.** The policy names no home currencies; the config lists them for the countries it names. For an employee from any other country, or a receipt with no currency, MEAL-01 is still decided when both caps give the same answer (at or below $75, or above $100) and is `UNDETERMINED` only in between.
 14. **A rule that cannot be decided sends the receipt to review.** EXC-01 lists exceptions and review signals only. The engine reports an undecided rule as a review signal under the rule's own ID, because passing a receipt it could not check would be a silent failure. The cases are: REG-03 and REG-04 with no euro rate; MEAL-01 as in item 13; DOC-01 and MEAL-02 when no USD total is recorded or can be worked out from the rate; LAUNDRY-01 on a trip with no length; DOC-03 for a declared type that is not in the coverage table.
 15. **Entity and line order.** The entity is derived from the employee's country through the config table, as the regional addendum defines it. Cited line items are listed in line-number order, so the output does not depend on input order.
+16. **An itemized receipt that lists no items** is judged under DOC-01 as not itemized: above $75 it is an exception, because its contents cannot be audited.
 
 ### 5.7 Disposition (EXC-01)
 
@@ -287,7 +294,7 @@ One model call per receipt, with a JSON-schema structured response validated on 
 **Guards in code, after the model answers:**
 
 - `restricted` is looked up from the taxonomy table, never taken from the model. The restricted-flag score is therefore a function of category accuracy, and the evaluation says so.
-- A recipient is kept only if its quote is a substring of the line's raw or English text. This protects a critical exception (GIFT-04) from an invented recipient.
+- A recipient is kept only if its quote is a substring of the line's raw or English text and the quote contains the recipient's name. This protects a critical exception (GIFT-04) from a person the line does not mention. Whether a named person is a client, an employee or an official remains the model's reading.
 - A response that fails validation is retried once. If it fails again, the affected lines become `other` with confidence 0, which routes them to EXC-03 rather than to a guess.
 - A non-itemized receipt is not sent to the model. Its single line is `other`.
 
@@ -349,6 +356,8 @@ The classifier is an interface with interchangeable implementations. The model, 
 
 **Which variant ships.** A, unless another beats it by more than the noise. The result is reported whichever way it falls.
 
+**What was built.** Variants A and B were built and measured (five runs each; no difference beyond the noise floor; A ships). Variant C and its development set were not built: they were the second item on the cut list in section 12.
+
 ### 6.8 Experiment tracking
 
 MLflow records the experiment. Its server runs in a container, started by the same Docker Compose file as the AWS Emulator (`deploy/local/compose.yaml`), with SQLite metadata and artifacts on a named volume. Both services are bound to `127.0.0.1` only. The MLflow client is installed with DSPy in an optional dependency group; the validator itself does not import either.
@@ -357,13 +366,11 @@ MLflow's artifacts are deliberately not stored in the emulator's S3: the emulato
 
 **No separate AI gateway.** A model gateway gives per-team keys, budgets and rate limits. This system has one service and one key, OpenRouter is already an aggregating gateway, and the controls in section 6.3 enforce the cap, the allowlist and the ledger in code, where they are tested and work offline. Because the client speaks the OpenAI-compatible protocol, putting a gateway in front later is a change of base URL. The AWS page covers this as a step before production, when several services share model access, and names the AWS-native option for it.
 
-- **Runs.** Each evaluation run is one MLflow run: parameters (variant, model, prompt version, policy version, repetition), metrics (the measures above), and artifacts (the result file and the confusion matrix).
-- **Traces.** DSPy calls are traced automatically, including the optimizer's calls in variant C. Direct calls are traced with tokens and cost attached.
-- **Prompt versions.** Each prompt that is measured is registered with a commit message, and the alias `production` marks the one that ships. The prompt files in git remain the source of truth; the registry's job is to tie a prompt version to the run that measured it.
+- **Runs.** Each repetition of each variant is one MLflow run: parameters (variant, model, prompt version, policy version, repetition), metrics (the measures above, tokens and cost), and artifacts (the result file and the confusion matrix).
+- **Per-call traces were not added.** The committed cache already holds every request and response, and the spend ledger every call's tokens and cost, so a trace view would show nothing new.
+- **Prompt versions were not registered in MLflow.** The prompt files in git are the source of truth and each run records its prompt version as a parameter. A registry earns its place in production, where a prompt can change without a code deploy; here it was the first item on the cut list.
 
 The MLflow database is not committed. A summary of the runs is exported to `outputs/experiments.json` and committed, and one command rebuilds the full MLflow record offline from the committed cache.
-
-For one developer the prompt registry largely repeats what git already does. It earns its place in production, where a prompt can change without a code deploy and each version carries its measured scores.
 
 ## 7. Evaluation
 
@@ -418,7 +425,7 @@ A Streamlit app that reads the committed outputs and the answers. Three views: t
 
 A one-page written design in `docs/aws-design.md` covering architecture, where the policy documents live and how an update reaches the system, authentication and secrets, a monthly cost estimate at 50,000 receipts a day with the working shown, and what to add before production. Two properties of this design feed it directly: the catalogue check is the gate for a policy update, and `related` receipts mean results must be stored where they can be found by employee and date, trip, and approval reference.
 
-**Local deployment on the AWS Emulator (required).** The written design is also deployed locally on the official AWS Emulator, so the architecture on the page is one that has been run. The same pipeline is wrapped in a thin Lambda handler; the policy documents and config live in S3 and the model key in Secrets Manager. One script under `deploy/local/` starts the emulator in Docker, creates the resources, deploys the handler and sends receipts through it. By default it runs against the cached model responses, so it costs nothing.
+**Local deployment on the AWS Emulator (required).** The written design is also deployed locally on the official AWS Emulator, so the architecture on the page is one that has been run. The same pipeline is wrapped in a handler with the Lambda signature; the policy documents and config live in S3, the model key in Secrets Manager and the results in DynamoDB. Scripts under `deploy/local/` start the emulator in Docker, create the resources and send receipts through the handler. It runs against the cached model responses, so it costs nothing. The handler runs in-process rather than inside an emulator Lambda, because the emulator's Python runtime cannot load pydantic's compiled core; `deploy/local/README.md` says what that does and does not prove.
 
 Limits, stated in the README: the emulator keeps state in memory only, runs one account, and does not enforce IAM, so it says nothing about the authentication design. Which operations the installed emulator build supports is checked before any deployment code is written; a service it does not support is named as such rather than worked around silently.
 

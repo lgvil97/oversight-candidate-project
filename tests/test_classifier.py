@@ -234,3 +234,32 @@ def test_repetition_is_a_separate_call(receipts, policy, fake_llm, fake_transpor
     classifier.classify(receipt, plain_items(receipt))
     classifier.classify(receipt, plain_items(receipt), repetition=1)
     assert len(fake_transport.calls) == 2
+
+
+def test_recipient_whose_name_is_not_in_its_quote_is_dropped(receipts, policy):
+    # A real word from the line as the quote must not carry an invented person into the engine.
+    receipt = by_id(receipts, "RCP-001")
+    invented = {"name": "Deputy Minister Lee", "type": "government_official", "quote": "salmon"}
+    raw = [
+        {"line_id": line.line_id, "category": "food_beverage", "confidence": 1} for line in receipt.line_items
+    ]
+    raw[0]["recipient"] = invented
+    assert finalise(receipt, plain_items(receipt), raw, policy)[0].recipient is None
+
+
+def test_recipient_name_is_matched_in_the_quote_ignoring_case(receipts, policy):
+    receipt = by_id(receipts, "RCP-022")
+    raw = [
+        {"line_id": "RCP-022-L1", "category": "food_beverage", "confidence": 1},
+        {
+            "line_id": "RCP-022-L2",
+            "category": "gift",
+            "confidence": 1,
+            "recipient": {
+                "name": "r. delgado",
+                "type": "government_official",
+                "quote": "for R. Delgado, City",
+            },
+        },
+    ]
+    assert finalise(receipt, plain_items(receipt), raw, policy)[1].recipient is not None

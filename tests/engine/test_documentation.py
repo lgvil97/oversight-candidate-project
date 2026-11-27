@@ -131,3 +131,12 @@ def test_doc01_works_out_the_usd_total_from_the_rate_when_it_is_not_recorded(pol
         **OFFICE,
     )
     assert decision(evaluate(case, (), policy), "DOC-01").outcome == Outcome.VIOLATED
+
+
+@pytest.mark.parametrize("total, violated", [("75.00", False), ("75.01", True), ("5000.00", True)])
+def test_doc01_itemized_receipt_that_lists_no_items_is_not_itemized(policy, total, violated):
+    # Marked as itemized but with nothing on it: its contents cannot be audited either.
+    case = make_case([], total_amount=total, total_amount_usd=total, **OFFICE)
+    result = evaluate(case, (), policy)
+    assert ("DOC-01" in violations(result)) == violated
+    assert result.disposition == ("flag" if violated else "pass")

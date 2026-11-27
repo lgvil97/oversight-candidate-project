@@ -20,6 +20,8 @@ REGIME_TABLE = [
     ("GLOBAL", "5813", "Client Entertainment", 2, "ALC-02"),  # a bar is on-premise, never retail (MCC-03)
     ("GLOBAL", "5812", "Client Entertainment", 1, "ALC-01"),  # one attendee is not an entertainment context
     ("GLOBAL", "5812", "Client Entertainment", None, "ALC-01"),  # no attendee count recorded
+    ("GLOBAL", "5812", "Client Entertainment", 0, "ALC-01"),  # a count of zero is not a count
+    ("GLOBAL", "5812", "Client Entertainment", -1, "ALC-01"),
     ("GLOBAL", "5812", "Meals - Team", 4, "ALC-01"),  # a team meal, however many attend
     ("GLOBAL", "7011", "Meals - Individual", None, "ALC-01"),  # hotel: on-premise
     ("EMEA", "5812", "Meals - Individual", None, "ALC-01"),  # EMEA has no alcohol rule of its own

@@ -132,8 +132,10 @@ def finalise(
       confidence 0, which sends it to EXC-03 instead of to a guess.
     - A line ID that is not on the receipt is dropped.
     - `restricted` is looked up in the taxonomy table, never taken from the model.
-    - A recipient is kept only when its quote is found in the line's raw or English text, so a
-      recipient the model invented cannot raise an exception.
+    - A recipient is kept only when its quote is found in the line's raw or English text and
+      the quote contains the recipient's name, so a person the line does not mention cannot
+      raise an exception. Whether a named person is a client, an employee or an official is
+      still the model's reading of the text.
     - Confidence is kept between 0 and 1, and an unknown item kind becomes `none`.
     """
     categories = policy.tables.categories
@@ -216,6 +218,10 @@ def _recipient(value: Any, item: NormalisedItem) -> Recipient | None:
     if not name or not quote or value.get("type") not in _RECIPIENT_TYPES:
         return None
     if not any(quote in text for text in (item.description_raw, item.description_clean, item.description_en)):
+        return None
+    # The quote is the model's evidence for the name: a real word from the line cannot carry a
+    # person the line does not mention.
+    if name.casefold() not in quote.casefold():
         return None
     return Recipient(name=name, type=value["type"], quote=quote)
 

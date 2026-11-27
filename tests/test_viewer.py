@@ -59,3 +59,10 @@ def test_metrics_view_shows_the_four_configurations(app):
         "Correct categories, policy engine",
     ]
     assert list(configurations["Dispositions correct"]) == ["15 of 28", "18 of 28", "28 of 28", "28 of 28"]
+
+
+def test_metrics_view_shows_the_experiment(app):
+    app.sidebar.radio[0].set_value("Metrics").run()
+    assert not app.exception
+    text = " ".join(m.value for m in app.markdown)
+    assert "Classifier experiment" in text and "Ships: variant A" in text

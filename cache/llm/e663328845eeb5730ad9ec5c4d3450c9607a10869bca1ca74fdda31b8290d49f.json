@@ -1,0 +1,159 @@
+{
+  "key": "e663328845eeb5730ad9ec5c4d3450c9607a10869bca1ca74fdda31b8290d49f",
+  "purpose": "experiment:B",
+  "request": {
+    "max_tokens": 900,
+    "messages": [
+      {
+        "content": "Your input fields are:\n1. `merchant_name` (Union[str, NoneType]): \n2. `mcc` (str): merchant category code\n3. `mcc_description` (Union[str, NoneType]): \n4. `currency` (Union[str, NoneType]): \n5. `lines` (list[Line]):\nYour output fields are:\n1. `classified_lines` (list[LineAnswer]):\nAll interactions will be structured in the following way, with the appropriate values filled in.\n\nInputs will have the following structure:\n\n[[ ## merchant_name ## ]]\n{merchant_name}\n\n[[ ## mcc ## ]]\n{mcc}\n\n[[ ## mcc_description ## ]]\n{mcc_description}\n\n[[ ## currency ## ]]\n{currency}\n\n[[ ## lines ## ]]\n{lines}\n\nOutputs will be a JSON object with the following fields.\n\n{\n  \"classified_lines\": \"{classified_lines}        # note: the value you produce must adhere to the JSON schema: {\\\"type\\\": \\\"array\\\", \\\"$defs\\\": {\\\"LineAnswer\\\": {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"category\\\": {\\\"type\\\": \\\"string\\\", \\\"enum\\\": [\\\"alcohol\\\", \\\"tobacco\\\", \\\"personal_electronics\\\", \\\"gift\\\", \\\"gift_card\\\", \\\"household_goods\\\", \\\"personal_care\\\", \\\"clothing\\\", \\\"gambling\\\", \\\"jewelry\\\", \\\"food_beverage\\\", \\\"computer_accessory\\\", \\\"office_supplies\\\", \\\"lodging\\\", \\\"ground_transport\\\", \\\"airfare\\\", \\\"laundry_service\\\", \\\"health_otc\\\", \\\"software_subscription\\\", \\\"service_fee\\\", \\\"other\\\"], \\\"title\\\": \\\"Category\\\"}, \\\"confidence\\\": {\\\"type\\\": \\\"number\\\", \\\"description\\\": \\\"0 to 1: how sure you are of the category\\\", \\\"title\\\": \\\"Confidence\\\"}, \\\"kind\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"none for almost every line. mobile_handset, prescription_medication and entertainment_venue (golf, sporting events, theatre, concerts) have category other; essential_toiletry (toothbrush, toothpaste, deodorant, soap, shampoo) has category personal_care\\\", \\\"enum\\\": [\\\"none\\\", \\\"mobile_handset\\\", \\\"prescription_medication\\\", \\\"entertainment_venue\\\", \\\"essential_toiletry\\\"], \\\"title\\\": \\\"Kind\\\"}, \\\"line_id\\\": {\\\"type\\\": \\\"string\\\", \\\"title\\\": \\\"Line Id\\\"}, \\\"rationale\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"one short sentence saying why you chose the category\\\", \\\"title\\\": \\\"Rationale\\\"}, \\\"recipient\\\": {\\\"anyOf\\\": [{\\\"$ref\\\": \\\"#/$defs/RecipientAnswer\\\"}, {\\\"type\\\": \\\"null\\\"}], \\\"description\\\": \\\"only when the line text itself names who the item is for or who the guest is; otherwise null\\\"}}, \\\"required\\\": [\\\"line_id\\\", \\\"category\\\", \\\"confidence\\\", \\\"recipient\\\", \\\"kind\\\", \\\"rationale\\\"], \\\"title\\\": \\\"LineAnswer\\\"}, \\\"RecipientAnswer\\\": {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"type\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"government_official: a government body, public office or state-owned enterprise; employee: a colleague or member of staff; client: a client, customer or prospect; unclear: a person is named and the text does not say which\\\", \\\"enum\\\": [\\\"client\\\", \\\"employee\\\", \\\"government_official\\\", \\\"unclear\\\"], \\\"title\\\": \\\"Type\\\"}, \\\"name\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"the person's name as written\\\", \\\"title\\\": \\\"Name\\\"}, \\\"quote\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"the words of the line that name the person, copied exactly\\\", \\\"title\\\": \\\"Quote\\\"}}, \\\"required\\\": [\\\"name\\\", \\\"type\\\", \\\"quote\\\"], \\\"title\\\": \\\"RecipientAnswer\\\"}}, \\\"items\\\": {\\\"$ref\\\": \\\"#/$defs/LineAnswer\\\"}}\"\n}\nIn adhering to this structure, your objective is: \n        Classify line items on expense receipts for an audit team.\n        \n        Use only the 21 categories in the table below, spelled exactly as in its first column. Classify what each item is, not the words in its name. The merchant and its category code are context: they say where the money was spent, not what was bought. Return one entry for every line you were given, and none for any other line.\n        \n        | Category | Restricted | Typical examples |\n        |---|---|---|\n        | `alcohol` | yes | beer, wine, spirits, cocktails, corkage |\n        | `tobacco` | yes | cigarettes, cigars, vaping products |\n        | `personal_electronics` | yes | headphones, tablets, smart watches, cameras, trackers, and accessories made for them (cases, chargers) |\n        | `gift` | yes | items made to be given: flowers, gift baskets, greeting cards, branded merchandise |\n        | `gift_card` | yes | gift cards, prepaid cards, vouchers |\n        | `household_goods` | yes | cleaning supplies, paper towels, kitchenware, drinkware, bedding, home décor |\n        | `personal_care` | yes | toiletries, cosmetics, haircuts, spa and massage |\n        | `clothing` | yes | apparel, footwear, fashion accessories (belts, ties, bags) |\n        | `gambling` | yes | casino chips, betting stakes, lottery |\n        | `jewelry` | yes | non-electronic watches, bracelets, precious metal items |\n        | `food_beverage` | no | meals, non-alcoholic drinks, snacks, catering |\n        | `computer_accessory` | no | cables, adapters, docks, mice, keyboards, monitors |\n        | `office_supplies` | no | stationery, notebooks, printing, shipping |\n        | `lodging` | no | room charges, resort fees, lodging tax |\n        | `ground_transport` | no | taxi, rideshare, transit, parking, tolls, fuel |\n        | `airfare` | no | tickets, seat and bag fees |\n        | `laundry_service` | no | laundry, dry cleaning, pressing |\n        | `health_otc` | no | over-the-counter medication, cough and throat lozenges, first aid |\n        | `software_subscription` | no | SaaS and software licences |\n        | `service_fee` | no | service charge, gratuity, delivery fee, booking fee |\n        | `other` | no | anything that fits nothing above, including a non-itemized charge whose contents are unknown; explain it in the output |\n        \n        ## Two things the taxonomy will not do for you\n        \n        **Names lie.** Classification must reflect what the item *is*, not the words in its description.\n        \"Beer-battered cod\" is `food_beverage`. A \"Moscow Mule mug\" is `household_goods`. An \"Arnold\n        Palmer\" and a \"virgin mojito\" are `food_beverage`. \"Cooking wine\" bought at a supermarket is\n        still `alcohol`. Several items in the dataset exist only to catch keyword matching.\n        \n        **Category and purpose are separate.** An item's category says what it is; whether it is a gift\n        depends on why it was bought. A bracelet is `jewelry` whoever it is for, and if it was bought for a\n        client the gift rules apply to it as well (see `gifts-and-awards-policy.md`).\n        \n        **Items the policies mention but the data does not contain** — mobile phones, prescription\n        medication, event tickets — have no category here. If you meet one, use `other` and say what it is.\n        \n        **Items are multilingual.** Line-item text appears in English, Spanish, French, German,\n        Portuguese, and Japanese, as it does in the real receipt stream. The `language` field records\n        the language of the raw description.",
+        "role": "system"
+      },
+      {
+        "content": "[[ ## merchant_name ## ]]\nCornerstone Office Supply\n\n[[ ## mcc ## ]]\n5943\n\n[[ ## mcc_description ## ]]\nOffice and stationery supply\n\n[[ ## currency ## ]]\nUSD\n\n[[ ## lines ## ]]\n[{\"line_id\": \"RCP-003-L1\", \"text_raw\": \"USB-C to HDMI adapter\", \"text_en\": \"USB-C to HDMI adapter\", \"quantity\": \"1\", \"unit_price\": \"19.99\"}, {\"line_id\": \"RCP-003-L2\", \"text_raw\": \"Legal pads 3-pack\", \"text_en\": \"Legal pads 3-pack\", \"quantity\": \"1\", \"unit_price\": \"12.49\"}, {\"line_id\": \"RCP-003-L3\", \"text_raw\": \"Ballpoint pens box of 12\", \"text_en\": \"Ballpoint pens box of 12\", \"quantity\": \"1\", \"unit_price\": \"8.99\"}]\n\nRespond with a JSON object in the following order of fields: `classified_lines` (must be formatted as a valid Python list[LineAnswer]).",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "dspy-v1",
+    "repetition": 2,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "classified_lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "alcohol",
+                  "tobacco",
+                  "personal_electronics",
+                  "gift",
+                  "gift_card",
+                  "household_goods",
+                  "personal_care",
+                  "clothing",
+                  "gambling",
+                  "jewelry",
+                  "food_beverage",
+                  "computer_accessory",
+                  "office_supplies",
+                  "lodging",
+                  "ground_transport",
+                  "airfare",
+                  "laundry_service",
+                  "health_otc",
+                  "software_subscription",
+                  "service_fee",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "none",
+                  "mobile_handset",
+                  "prescription_medication",
+                  "entertainment_venue",
+                  "essential_toiletry"
+                ],
+                "type": "string"
+              },
+              "line_id": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "recipient": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "quote": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "client",
+                          "employee",
+                          "government_official",
+                          "unclear"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type",
+                      "quote"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "line_id",
+              "category",
+              "confidence",
+              "recipient",
+              "kind",
+              "rationale"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "classified_lines"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0005175",
+    "data": {
+      "classified_lines": [
+        {
+          "category": "computer_accessory",
+          "confidence": 0.95,
+          "kind": "none",
+          "line_id": "RCP-003-L1",
+          "rationale": "A USB-C to HDMI adapter is a computer cable/adapter, so it is computer_accessory.",
+          "recipient": null
+        },
+        {
+          "category": "office_supplies",
+          "confidence": 0.98,
+          "kind": "none",
+          "line_id": "RCP-003-L2",
+          "rationale": "Legal pads are stationery, so they are office_supplies.",
+          "recipient": null
+        },
+        {
+          "category": "office_supplies",
+          "confidence": 0.98,
+          "kind": "none",
+          "line_id": "RCP-003-L3",
+          "rationale": "Ballpoint pens are stationery, so they are office_supplies.",
+          "recipient": null
+        }
+      ]
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Azure",
+    "tokens_in": 3865,
+    "tokens_out": 262
+  }
+}

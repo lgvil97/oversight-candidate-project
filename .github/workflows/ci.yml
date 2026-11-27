@@ -19,6 +19,17 @@ jobs:
       - run: uv run ruff check
       - run: uv run pytest -q
 
+  experiments:
+    # The classifier experiment has its own optional dependencies; its tests are skipped in the
+    # job above, so they run here.
+    name: experiment tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --locked --extra experiments
+      - run: uv run pytest -q tests/experiments
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest

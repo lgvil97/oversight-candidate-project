@@ -226,10 +226,11 @@ class DirectClassifier:
     name = "direct"
     prompt_version = PROMPT_VERSION
 
-    def __init__(self, llm: LLMClient, policy: Policy, model: str | None = None):
+    def __init__(self, llm: LLMClient, policy: Policy, model: str | None = None, purpose: str = "classifier"):
         self.llm = llm
         self.policy = policy
         self.model = model or llm.default_model
+        self.purpose = purpose  # the ledger line this classifier's spend is recorded under
         self._schema = response_schema(list(policy.tables.categories))
 
     def classify(
@@ -249,7 +250,7 @@ class DirectClassifier:
                 result = self.llm.complete_json(
                     model=self.model,
                     prompt_version=self.prompt_version,
-                    purpose="classifier",
+                    purpose=self.purpose,
                     messages=render_messages(classifier_view(receipt, items), self.prompt_version),
                     schema=self._schema,
                     max_tokens=300 + 200 * len(items),

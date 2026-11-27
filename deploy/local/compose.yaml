@@ -1,0 +1,63 @@
+# Local platform: the AWS Emulator and an MLflow tracking server.
+#
+#   ./up.sh        build, start, wait until both are healthy, print how to connect
+#   docker compose down       stop both (the emulator's state is in memory and is lost)
+#
+# Both services are published on 127.0.0.1 only and sit on separate networks.
+
+name: expense-validator-local
+
+services:
+  aws-emulator:
+    # Built from the latest AWS Emulator package; no prebuilt image is published and the
+    # version is deliberately not pinned (security fixes ship only in the latest release).
+    build:
+      context: ./emulator
+    # Inside the container the emulator must listen on all interfaces for Docker to forward
+    # the port; on the host it is reachable on loopback only.
+    ports:
+      - "127.0.0.1:9297:9297"
+    environment:
+      EMULATOR_TELEMETRY: "off"
+    # The files the emulator writes at start (config, credentials, CA certificate) must belong to
+    # the host user; up.sh sets these two variables to that user.
+    user: "${EMULATOR_UID:-1000}:${EMULATOR_GID:-1000}"
+    # Its only writable path. The files change at every start and are never committed.
+    volumes:
+      - "${HOME}/.aws/emulator/9297:/home/emulator/.aws/emulator/9297"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges"]
+    read_only: true
+    networks: [emulator]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    # SQLite metadata and served artifacts, both on the named volume. Artifacts are not stored
+    # in the emulator's S3: the emulator keeps state in memory, so a restart would leave the
+    # database pointing at artifacts that no longer exist.
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --allowed-hosts=127.0.0.1:5000,localhost:5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+      - --workers=1
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges"]
+    read_only: true
+    networks: [mlflow]
+
+volumes:
+  mlflow-data:
+
+networks:
+  emulator:
+  mlflow:

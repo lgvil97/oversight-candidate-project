@@ -308,6 +308,9 @@ def metrics_view() -> None:
         "timing signals)."
     )
 
+    if EXPERIMENTS.exists():
+        experiment_view(json.loads(EXPERIMENTS.read_text(encoding="utf-8")))
+
     st.markdown("## Run history")
     table(
         [
@@ -323,6 +326,49 @@ def metrics_view() -> None:
             for line in read_jsonl(HISTORY)
         ]
     )
+
+
+def experiment_view(experiment: dict) -> None:
+    st.markdown("## Classifier experiment")
+    st.caption(
+        f"Each variant run {experiment['repetitions']} times on the {experiment['receipts_in_scope']} "
+        "in-scope receipts. The model has no temperature setting, so runs differ; a gap between "
+        "variants that is not larger than the run-to-run range is reported as no difference."
+    )
+
+    def spread(figures: dict, digits: int) -> str:
+        return f"{figures['mean']:.{digits}f} ({figures['min']:.{digits}f} to {figures['max']:.{digits}f})"
+
+    table(
+        [
+            {
+                "Variant": f"{name}: {experiment['variant_descriptions'][name]}",
+                "Macro F1, mean (range)": spread(figures["metrics"]["macro_f1"], 3),
+                "Categories correct": spread(figures["metrics"]["categories_correct"], 1),
+                "Dispositions correct": spread(figures["metrics"]["dispositions_correct"], 1),
+                "False positives": spread(figures["metrics"]["false_positives"], 1),
+                "Missed violations": spread(figures["metrics"]["missed_violations"], 1),
+                "Tokens in per run": round(figures["tokens_in"]["mean"]),
+                "Cost per run (USD)": round(figures["cost_usd"]["mean"], 4),
+                "Lines left uncertain": figures["items_left_uncertain"],
+            }
+            for name, figures in experiment["variants"].items()
+        ]
+    )
+    for name, comparison in experiment["comparisons"].items():
+        table(
+            [
+                {
+                    "Comparison": name,
+                    "Metric": metric,
+                    "Gap between means": round(result["gap"], 4),
+                    "Noise floor": round(result["noise_floor"], 4),
+                    "Verdict": result["verdict"],
+                }
+                for metric, result in comparison.items()
+            ]
+        )
+    st.markdown(f"**Ships: variant {experiment['ships']['variant']}.** Rule: {experiment['ships']['rule']}.")
 
 
 # --------------------------------------------------------------------------- app

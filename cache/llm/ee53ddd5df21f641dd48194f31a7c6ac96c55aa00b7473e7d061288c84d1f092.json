@@ -1,0 +1,63 @@
+{
+  "key": "ee53ddd5df21f641dd48194f31a7c6ac96c55aa00b7473e7d061288c84d1f092",
+  "purpose": "translator",
+  "request": {
+    "max_tokens": 280,
+    "messages": [
+      {
+        "content": "You translate line items from expense receipts into English for an audit team.\n\nEach line has a `line_id`, its `language` code and its `text` as printed on the receipt. Return the same `line_id` with `text_en`: a plain, literal English translation of the text.\n\n- Translate what is written. Do not explain it, classify it or add anything to it.\n- Keep brand names, product names, quantities, sizes and numbers exactly as printed.\n- If a word is a proper name, or you cannot translate it, keep it as it is.\n\nReturn one entry for every line you were given.",
+        "role": "system"
+      },
+      {
+        "content": "{\n  \"lines\": [\n    {\n      \"line_id\": \"RCP-031-L1\",\n      \"language\": \"pt\",\n      \"text\": \"Limpeza a seco - 2 camisas\"\n    }\n  ]\n}",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "v1",
+    "repetition": 0,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "line_id": {
+                "type": "string"
+              },
+              "text_en": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line_id",
+              "text_en"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0000773",
+    "data": {
+      "lines": [
+        {
+          "line_id": "RCP-031-L1",
+          "text_en": "Dry cleaning - 2 shirts"
+        }
+      ]
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Azure",
+    "tokens_in": 538,
+    "tokens_out": 47
+  }
+}

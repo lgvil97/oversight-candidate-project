@@ -1,0 +1,45 @@
+"""Binds rule functions to their catalogue entries by rule ID."""
+
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+from validator.engine.catalogue import Policy, PolicyError, check_implementations
+from validator.engine.decision import Decision
+from validator.engine.params import Params
+from validator.models import Receipt
+
+if TYPE_CHECKING:
+    from validator.engine.facts import Facts
+
+RuleFn = Callable[[Receipt, "Facts", Params], Decision]
+
+_REGISTRY: dict[str, RuleFn] = {}
+
+
+def rule(rule_id: str) -> Callable[[RuleFn], RuleFn]:
+    """Register a function as the implementation of ``rule_id``."""
+
+    def register(fn: RuleFn) -> RuleFn:
+        if rule_id in _REGISTRY:
+            raise PolicyError(f"{rule_id}: two implementations registered")
+        _REGISTRY[rule_id] = fn
+        return fn
+
+    return register
+
+
+def implementations(policy: Policy) -> dict[str, RuleFn]:
+    """Every rule's implementation: the registered functions, plus one generated from each
+    row of the category-ban table. Raises ``PolicyError`` unless every exception and signal
+    rule has exactly one."""
+    # Importing the rules package runs the @rule decorators.
+    from validator.engine import rules  # noqa: F401
+    from validator.engine.rules.bans import make_category_ban
+
+    found = dict(_REGISTRY)
+    for rule_id, category in policy.tables.category_bans:
+        if rule_id in found:
+            raise PolicyError(f"{rule_id}: implemented both as a function and as a category-ban row")
+        found[rule_id] = make_category_ban(rule_id, category)
+    check_implementations(policy, set(found))
+    return found

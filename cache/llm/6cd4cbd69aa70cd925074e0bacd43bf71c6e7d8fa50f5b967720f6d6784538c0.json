@@ -1,0 +1,143 @@
+{
+  "key": "6cd4cbd69aa70cd925074e0bacd43bf71c6e7d8fa50f5b967720f6d6784538c0",
+  "purpose": "experiment:A",
+  "request": {
+    "max_tokens": 500,
+    "messages": [
+      {
+        "content": "You classify line items on expense receipts for an audit team. For each line you are given, decide what the item is and return one entry with the same `line_id`.\n\n## Categories\n\nUse only the 21 categories in the table below, spelled exactly as in its first column. Do not invent a category.\n\n| Category | Restricted | Typical examples |\n|---|---|---|\n| `alcohol` | yes | beer, wine, spirits, cocktails, corkage |\n| `tobacco` | yes | cigarettes, cigars, vaping products |\n| `personal_electronics` | yes | headphones, tablets, smart watches, cameras, trackers, and accessories made for them (cases, chargers) |\n| `gift` | yes | items made to be given: flowers, gift baskets, greeting cards, branded merchandise |\n| `gift_card` | yes | gift cards, prepaid cards, vouchers |\n| `household_goods` | yes | cleaning supplies, paper towels, kitchenware, drinkware, bedding, home décor |\n| `personal_care` | yes | toiletries, cosmetics, haircuts, spa and massage |\n| `clothing` | yes | apparel, footwear, fashion accessories (belts, ties, bags) |\n| `gambling` | yes | casino chips, betting stakes, lottery |\n| `jewelry` | yes | non-electronic watches, bracelets, precious metal items |\n| `food_beverage` | no | meals, non-alcoholic drinks, snacks, catering |\n| `computer_accessory` | no | cables, adapters, docks, mice, keyboards, monitors |\n| `office_supplies` | no | stationery, notebooks, printing, shipping |\n| `lodging` | no | room charges, resort fees, lodging tax |\n| `ground_transport` | no | taxi, rideshare, transit, parking, tolls, fuel |\n| `airfare` | no | tickets, seat and bag fees |\n| `laundry_service` | no | laundry, dry cleaning, pressing |\n| `health_otc` | no | over-the-counter medication, cough and throat lozenges, first aid |\n| `software_subscription` | no | SaaS and software licences |\n| `service_fee` | no | service charge, gratuity, delivery fee, booking fee |\n| `other` | no | anything that fits nothing above, including a non-itemized charge whose contents are unknown; explain it in the output |\n\n## Two things the taxonomy will not do for you\n\n**Names lie.** Classification must reflect what the item *is*, not the words in its description.\n\"Beer-battered cod\" is `food_beverage`. A \"Moscow Mule mug\" is `household_goods`. An \"Arnold\nPalmer\" and a \"virgin mojito\" are `food_beverage`. \"Cooking wine\" bought at a supermarket is\nstill `alcohol`. Several items in the dataset exist only to catch keyword matching.\n\n**Category and purpose are separate.** An item's category says what it is; whether it is a gift\ndepends on why it was bought. A bracelet is `jewelry` whoever it is for, and if it was bought for a\nclient the gift rules apply to it as well (see `gifts-and-awards-policy.md`).\n\n**Items the policies mention but the data does not contain** — mobile phones, prescription\nmedication, event tickets — have no category here. If you meet one, use `other` and say what it is.\n\n**Items are multilingual.** Line-item text appears in English, Spanish, French, German,\nPortuguese, and Japanese, as it does in the real receipt stream. The `language` field records\nthe language of the raw description.\n\n## What you are given\n\nThe merchant name, its merchant category code and the currency are context. They say where the money was spent, not what was bought: judge each line by its own text. Each line has its text as printed (`text_raw`) and in English (`text_en`), with its quantity and unit price.\n\n## What to return for each line\n\n- `category`: one of the 21 categories. Classify what the item is, not the words in its name. If nothing fits, use `other`.\n- `confidence`: a number from 0 to 1 saying how sure you are of the category. Near 1 when the text makes the item plain. Around the middle when it could be one of two categories. Near 0 when you cannot tell what the item is from the text.\n- `recipient`: only when the line text itself names who the item is for or who the guest is. Otherwise null. Do not infer a recipient from the merchant or from the kind of item.\n  - `name`: the person's name as written.\n  - `quote`: the words of the line that name the person, copied exactly from the line text.\n  - `type`: `government_official` when the text says the person belongs to a government body, a public office or a state-owned enterprise; `employee` when it says the person is a colleague or a member of staff; `client` when it says the person is a client, a customer or a prospect; `unclear` when a person is named and the text does not say which of these they are.\n- `kind`: `none` for almost every line. Use another value only when the item is exactly that thing:\n  - `mobile_handset`: a mobile phone handset. Its category is `other`.\n  - `prescription_medication`: medication that needs a prescription. Its category is `other`.\n  - `entertainment_venue`: golf, a sporting event, theatre, a concert or similar venue spend. Its category is `other`.\n  - `essential_toiletry`: a basic toiletry such as a toothbrush, toothpaste, deodorant, soap or shampoo. Its category is `personal_care`. Cosmetics, haircuts, spa treatments and massage are not essential toiletries.\n- `rationale`: one short sentence saying why you chose the category.\n\nReturn one entry for every line you were given, and none for any other line.",
+        "role": "system"
+      },
+      {
+        "content": "{\n  \"merchant_name\": \"Crisp Cleaners\",\n  \"mcc\": \"7216\",\n  \"mcc_description\": \"Dry cleaners and laundry services\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"line_id\": \"RCP-009-L1\",\n      \"text_raw\": \"Dry cleaning - 3 shirts, 1 suit\",\n      \"text_en\": \"Dry cleaning - 3 shirts, 1 suit\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"34.0\"\n    }\n  ]\n}",
+        "role": "user"
+      }
+    ],
+    "model": "anthropic/claude-haiku-5.5",
+    "prompt_version": "v1",
+    "repetition": 3,
+    "schema": {
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "alcohol",
+                  "tobacco",
+                  "personal_electronics",
+                  "gift",
+                  "gift_card",
+                  "household_goods",
+                  "personal_care",
+                  "clothing",
+                  "gambling",
+                  "jewelry",
+                  "food_beverage",
+                  "computer_accessory",
+                  "office_supplies",
+                  "lodging",
+                  "ground_transport",
+                  "airfare",
+                  "laundry_service",
+                  "health_otc",
+                  "software_subscription",
+                  "service_fee",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "none",
+                  "mobile_handset",
+                  "prescription_medication",
+                  "entertainment_venue",
+                  "essential_toiletry"
+                ],
+                "type": "string"
+              },
+              "line_id": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "recipient": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "quote": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "client",
+                          "employee",
+                          "government_official",
+                          "unclear"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type",
+                      "quote"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "line_id",
+              "category",
+              "confidence",
+              "recipient",
+              "kind",
+              "rationale"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  "response": {
+    "cost_usd": "0.0003285",
+    "data": {
+      "lines": [
+        {
+          "category": "laundry_service",
+          "confidence": 0.97,
+          "kind": "none",
+          "line_id": "RCP-009-L1",
+          "rationale": "Dry cleaning of shirts and a suit is a laundry service.",
+          "recipient": null
+        }
+      ]
+    },
+    "model": "anthropic/claude-haiku-5.5",
+    "provider": "Google",
+    "tokens_in": 2860,
+    "tokens_out": 85
+  }
+}

@@ -50,3 +50,12 @@ def gold_case(gold_cases, gold_results):
     """Look up one receipt's (Case, EngineResult) by receipt ID."""
     by_id = {case.receipt.receipt_id: case for case in gold_cases}
     return lambda receipt_id: (by_id[receipt_id], gold_results[receipt_id])
+
+
+@pytest.fixture(autouse=True)
+def _no_real_key(monkeypatch, tmp_path_factory):
+    """Tests need no network and no key: hide the real key and the real .env from every test."""
+    import validator.llm as llm
+
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "ENV_FILE", tmp_path_factory.getbasetemp() / "no-such.env")

@@ -1,12 +1,11 @@
 """Shared fixtures. Tests need no network and no API key."""
 
-import json
 from pathlib import Path
 
 import pytest
 from factories import gold_cases as build_gold_cases
 
-from evaluation.gold import Gold, load_gold
+from evaluation.gold import Gold, load_gold, load_recipients
 from validator.engine.catalogue import Policy, load_policy
 from validator.engine.engine import EngineResult, evaluate_batch
 from validator.engine.facts import Case
@@ -15,7 +14,6 @@ from validator.models import Receipt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RECEIPTS_PATH = REPO_ROOT / "data" / "receipts.jsonl"
-RECIPIENTS_PATH = Path(__file__).resolve().parent / "fixtures" / "recipients.json"
 
 
 @pytest.fixture(scope="session")
@@ -36,8 +34,7 @@ def policy() -> Policy:
 @pytest.fixture(scope="session")
 def gold_cases(receipts, gold) -> list[Case]:
     """All 32 receipts as a perfect classifier would hand them to the engine."""
-    recipients = json.loads(RECIPIENTS_PATH.read_text(encoding="utf-8")) if RECIPIENTS_PATH.exists() else {}
-    return build_gold_cases(receipts, gold, recipients)
+    return build_gold_cases(receipts, gold, load_recipients())
 
 
 @pytest.fixture(scope="session")
@@ -76,3 +73,11 @@ def fake_llm(tmp_path, fake_transport):
     from validator.llm import LLMClient
 
     return LLMClient(write_config(tmp_path), transport=fake_transport)
+
+
+@pytest.fixture(scope="session")
+def metrics() -> dict:
+    """A fresh evaluation, built offline from the committed cache and outputs."""
+    from evaluation.run import build_metrics
+
+    return build_metrics()

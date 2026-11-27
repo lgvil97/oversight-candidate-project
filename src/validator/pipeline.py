@@ -41,14 +41,17 @@ def run_pipeline(
         classified = classifier.classify(receipt, items, repetition=repetition)  # stage 2
         cases.append(Case(receipt=receipt, items=classified))
 
-    retrieved = {
-        case.receipt.receipt_id: retrieve(case.receipt, case.items, policy) for case in cases
-    }  # stage 3
-    results = evaluate_batch(  # stage 4
+    meta = {"model": getattr(classifier, "model", None), "prompt_version": classifier.prompt_version}
+    return report_cases(cases, policy, meta)
+
+
+def report_cases(cases: Sequence[Case], policy: Policy, meta: dict) -> list[dict]:
+    """Stages 3 to 5 for cases that are already classified: retrieve, evaluate, report."""
+    retrieved = {case.receipt.receipt_id: retrieve(case.receipt, case.items, policy) for case in cases}
+    results = evaluate_batch(
         cases, policy, select=lambda case: [rule.rule_id for rule in retrieved[case.receipt.receipt_id]]
     )
-    meta = {"model": getattr(classifier, "model", None), "prompt_version": classifier.prompt_version}
-    return [  # stage 5
+    return [
         build_output(case, results[case.receipt.receipt_id], retrieved[case.receipt.receipt_id], policy, meta)
         for case in cases
     ]

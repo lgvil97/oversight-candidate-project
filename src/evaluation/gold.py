@@ -6,6 +6,13 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
+from validator.engine.facts import Case
+from validator.models import ClassifiedItem, Receipt, Recipient
+
+# Recipients read by hand from the line text of RCP-018 and RCP-022. The answers do not record
+# them, and the engine needs them to be fed the correct inputs.
+RECIPIENTS_PATH = Path(__file__).parent / "recipients.json"
+
 # The four timing receipts: one TIME-03 split pair and two timing signals. They are reported
 # separately; headline metrics cover the other 28.
 IN_SCOPE_EXCLUDED = frozenset({"RCP-020", "RCP-021", "RCP-029", "RCP-030"})
@@ -53,3 +60,29 @@ def load_gold(path: Path) -> dict[str, Gold]:
                 notes=record["notes"],
             )
     return gold
+
+
+def load_recipients(path: Path = RECIPIENTS_PATH) -> dict[str, dict]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def gold_cases(receipts: list[Receipt], gold: dict[str, Gold], recipients: dict[str, dict]) -> list[Case]:
+    """Every receipt with the correct categories at confidence 1, as a perfect classifier
+    would return them. ``recipients`` maps a line ID to the recipient read from its text."""
+    cases = []
+    for receipt in receipts:
+        answer = gold[receipt.receipt_id]
+        items = tuple(
+            ClassifiedItem(
+                line_id=line.line_id,
+                category=answer.categories[line.line_id],
+                restricted=answer.restricted[line.line_id],
+                confidence=Decimal("1"),
+                description_en=line.description_raw,
+                recipient=Recipient(**recipients[line.line_id]) if line.line_id in recipients else None,
+                rationale="correct category from the answers",
+            )
+            for line in receipt.line_items
+        )
+        cases.append(Case(receipt=receipt, items=items))
+    return cases

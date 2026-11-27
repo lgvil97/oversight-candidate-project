@@ -189,7 +189,7 @@ def derive_facts(
     related_items = {other.receipt.receipt_id: usable_items(other, policy)[0] for other in related}
     approval_kind = _approval_kind(receipt.pre_approval_ref, tables)
 
-    entity = _entity(receipt.employee_country, tables)
+    entity = entity_of(receipt.employee_country, tables)
     attendees = _attendees(receipt)
     on_premise = receipt.mcc in tables.on_premise_mccs
     is_meal, meal_spend, per_person = _meal_basics(receipt, items, tables)
@@ -524,7 +524,8 @@ def _approval_kind(reference: str | None, tables: Tables) -> str | None:
     return "unknown"
 
 
-def _entity(country: str, tables: Tables) -> str:
+def entity_of(country: str, tables: Tables) -> str:
+    """The employee's regional entity, from their country. Any country not listed is GLOBAL."""
     for entity, countries in tables.entities.items():
         if country in countries:
             return entity

@@ -14,6 +14,8 @@ dependencies = [
 
 [project.optional-dependencies]
 experiments = []
+# The local deployment on the AWS Emulator. The validator and its tests do not need it.
+deploy = ["boto3>=1.40"]
 
 [dependency-groups]
 dev = [
@@ -31,7 +33,7 @@ packages = ["src/validator", "src/evaluation"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "deploy/local"]
 addopts = "--import-mode=importlib"
 
 [tool.ruff]

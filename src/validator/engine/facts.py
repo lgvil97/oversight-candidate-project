@@ -56,6 +56,16 @@ class MealDay:
     receipt_ids: tuple[str, ...]  # the receipts that contribute
 
 
+@dataclass(frozen=True)
+class Gifts:
+    """The gift lines of a receipt, partitioned so each line is tested by one rule."""
+
+    gift_cards: tuple[EngineItem, ...]  # GIFT-02 alone
+    employee: tuple[EngineItem, ...]  # GIFT-03
+    by_recipient: dict[str, tuple[EngineItem, ...]]  # GIFT-01 cap; key is the recipient's name, casefolded
+    unnamed: tuple[EngineItem, ...]  # GIFT-01, each line on its own
+
+
 # The rule that governs the alcohol on a receipt. Exactly one applies.
 AlcoholRegime = Literal["REG-01", "ALC-03", "ALC-02", "ALC-01"]
 
@@ -81,6 +91,8 @@ class Facts:
         AlcoholRegime | None
     )  # the one rule that governs this receipt's alcohol; None with no alcohol
     eur_usd_rate: Decimal | None  # the receipt's own rate when paid in euro, else the supplied rate
+    official_lines: tuple[EngineItem, ...]  # everything provided to a government official (GIFT-04)
+    gifts: "Gifts"  # the remaining gift lines, each in exactly one group
 
 
 def related_cases(case: Case, all_cases: Sequence[Case]) -> tuple[Case, ...]:
@@ -169,6 +181,8 @@ def derive_facts(
     is_meal, meal_spend, per_person = _meal_basics(receipt, items, tables)
     euro_rate = receipt.fx_rate_to_usd if receipt.currency == "EUR" else eur_usd_rate
 
+    official_lines, gifts = _gifts(receipt, items, is_meal, tables)
+
     return Facts(
         items=items,
         uncertain=uncertain,
@@ -189,6 +203,8 @@ def derive_facts(
         else None,
         alcohol_regime=_alcohol_regime(receipt, items, entity, on_premise, attendees, policy),
         eur_usd_rate=euro_rate,
+        official_lines=official_lines,
+        gifts=gifts,
     )
 
 
@@ -266,6 +282,57 @@ def _meal_day(receipt, per_person, entity, euro_rate, related, related_items, po
         per_person_usd=sum((amount for _, amount in day), Decimal("0")),
         receipt_ids=tuple(sorted(r.receipt_id for r, _ in day)),
     )
+
+
+def _gifts(receipt, items, is_meal_receipt: bool, tables: Tables) -> tuple[tuple[EngineItem, ...], Gifts]:
+    """Decide which lines are gifts and which rule tests each one. The order matters.
+
+    1. Lines provided to a government official are taken first, from every line whatever its
+       category, because GIFT-04 covers meals as well as gifts. A gratuity is never cited (EXC-04).
+    2. Of the rest, a line is a gift when the receipt is declared as Client Gifts or the line
+       names who it is for. The item's category alone does not make it a gift.
+    3. Gratuities are not gifts, and food and drink consumed at a meal are not gifts under
+       GIFT-01 even when a guest is named: the meal rules govern them.
+    4. Each remaining gift goes to exactly one group: gift cards (GIFT-02 alone, left out of
+       the cap); gifts to employees (GIFT-03); gifts to a named client, grouped by recipient
+       (a recipient of unclear type is treated as a client or prospect); unnamed gifts.
+    """
+    official = tuple(
+        item
+        for item in items
+        if item.recipient is not None
+        and item.recipient.type == "government_official"
+        and item.category != "service_fee"
+    )
+    official_ids = {item.line_id for item in official}
+    declared_as_gifts = receipt.submitted_expense_type in tables.gift_declared_types
+
+    gift_cards, employee, unnamed = [], [], []
+    by_recipient: dict[str, list[EngineItem]] = {}
+    for item in items:
+        if item.line_id in official_ids:
+            continue
+        if not (declared_as_gifts or item.recipient is not None):
+            continue
+        if item.category == "service_fee":
+            continue
+        if is_meal_receipt and item.category in ("food_beverage", "alcohol"):
+            continue
+        if item.category == "gift_card":
+            gift_cards.append(item)
+        elif item.recipient is None:
+            unnamed.append(item)
+        elif item.recipient.type == "employee":
+            employee.append(item)
+        else:
+            by_recipient.setdefault(item.recipient.name.strip().casefold(), []).append(item)
+    gifts = Gifts(
+        gift_cards=tuple(gift_cards),
+        employee=tuple(employee),
+        by_recipient={name: tuple(lines) for name, lines in sorted(by_recipient.items())},
+        unnamed=tuple(unnamed),
+    )
+    return official, gifts
 
 
 def _alcohol_regime(receipt, items, entity, on_premise, attendees, policy: Policy) -> AlcoholRegime | None:

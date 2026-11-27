@@ -101,6 +101,9 @@ tables:
   meal_types: &meal_types ["Meals - Individual", "Meals - Team", "Client Entertainment"]
   meal_spend_categories: [food_beverage, alcohol, service_fee]
 
+  # GIFT-01: every item on a receipt declared as one of these is a gift
+  gift_declared_types: &gift_types ["Client Gifts"]
+
   # TIME-02: individual travel expense types
   time02_types: ["Meals - Individual", "Lodging", "Travel - Other"]
 
@@ -220,7 +223,7 @@ rules:
     scope: line
     triggers:
       any_of:
-        - {declared_types: ["Client Gifts"]}
+        - {declared_types: *gift_types}
         - {has_recipient: true}
     quote: "Gifts to clients and prospects are capped at $50 per recipient per occasion."
   GIFT-02:

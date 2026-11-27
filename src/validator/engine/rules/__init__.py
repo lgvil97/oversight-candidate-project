@@ -7,6 +7,7 @@ from validator.engine.rules import (  # noqa: F401
     alcohol,
     documentation,
     entertainment,
+    gifts,
     meals,
     merchant,
     personal,

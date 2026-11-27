@@ -45,6 +45,7 @@ class Tables(BaseModel):
     alc01_permitted_types: tuple[str, ...]
     meal_types: tuple[str, ...]
     meal_spend_categories: tuple[str, ...]
+    gift_declared_types: tuple[str, ...]
     time02_types: tuple[str, ...]
     doc03_coverage: dict[str, frozenset[str]]  # declared expense type -> categories it covers
     doc03_ignored: frozenset[str]

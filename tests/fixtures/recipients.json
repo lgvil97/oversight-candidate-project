@@ -1,0 +1,17 @@
+{
+  "RCP-018-L1": {
+    "name": "A. Moreau",
+    "type": "client",
+    "quote": "client gift for A. Moreau, Halcyon Partners"
+  },
+  "RCP-022-L1": {
+    "name": "R. Delgado",
+    "type": "government_official",
+    "quote": "guest R. Delgado, City Procurement Office"
+  },
+  "RCP-022-L2": {
+    "name": "R. Delgado",
+    "type": "government_official",
+    "quote": "for R. Delgado, City Procurement Office"
+  }
+}
